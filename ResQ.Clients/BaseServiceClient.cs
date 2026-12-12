@@ -35,7 +35,7 @@ public abstract class BaseServiceClient : IDisposable
     protected readonly ResiliencePipeline<HttpResponseMessage> RetryingPipeline;
     protected readonly ResiliencePipeline<HttpResponseMessage> NonRetryingPipeline;
     protected readonly ILogger Logger;
-    private readonly AsyncLocal<AuthenticationHeaderValue?> _authorizationHeader = new();
+    private AuthenticationHeaderValue? _authorizationHeader;
 
     // Resilience configuration (can be overridden by derived classes)
     protected virtual int MaxRetries => 3;
@@ -75,12 +75,20 @@ public abstract class BaseServiceClient : IDisposable
     }
 
     /// <summary>
-    /// Gets or sets the authorization header for the current async flow.
+    /// Gets or sets the authorization header sent with every later request made through
+    /// this client instance. One instance holds one identity; use separate instances for
+    /// separate identities.
     /// </summary>
+    /// <remarks>
+    /// Kept on the instance, not in an <see cref="AsyncLocal{T}"/>: a value assigned inside
+    /// an awaited <c>AuthenticateAsync</c> lives only in that method's execution context, so
+    /// the caller never saw it and the token was never sent. Each request copies the value
+    /// into its own <see cref="HttpRequestMessage"/>, so no shared headers are mutated.
+    /// </remarks>
     protected AuthenticationHeaderValue? AuthorizationHeader
     {
-        get => _authorizationHeader.Value;
-        set => _authorizationHeader.Value = value;
+        get => Volatile.Read(ref _authorizationHeader);
+        set => Volatile.Write(ref _authorizationHeader, value);
     }
 
     /// <summary>
@@ -159,7 +167,8 @@ public abstract class BaseServiceClient : IDisposable
     }
 
     /// <summary>
-    /// Sends an HTTP request, applying authorization from the current async flow when present.
+    /// Sends an HTTP request with the resilience policy for its method, adding this instance's
+    /// <see cref="AuthorizationHeader"/> when one is set and <paramref name="includeAuthorization"/> is true.
     /// </summary>
     protected async Task<HttpResponseMessage> SendAsync(
         HttpMethod method,
