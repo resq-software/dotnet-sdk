@@ -1,0 +1,24 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/health",
+    "auth": "none",
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "status": "ok",
+      "service": "coordination-hce",
+      "timestamp": "2026-01-01T00:00:00.000Z",
+      "uptime_seconds": 0,
+      "version": "0.1.0",
+      "dependencies": {
+        "compliance_policy": {
+          "healthy": true,
+          "obligations": 29
+        }
+      }
+    }
+  }
+}

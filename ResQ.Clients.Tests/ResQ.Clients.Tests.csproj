@@ -26,4 +26,9 @@
     <ProjectReference Include="..\ResQ.Clients\ResQ.Clients.csproj" />
   </ItemGroup>
 
+  <!-- Recorded HCE exchanges, read at run time by TestHelpers/HceFixture.cs. -->
+  <ItemGroup>
+    <None Include="Fixtures\Hce\*.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

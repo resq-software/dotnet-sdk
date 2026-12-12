@@ -32,7 +32,19 @@ public class MockHttpMessageHandler : HttpMessageHandler
     private readonly Queue<HttpResponseMessage> _responses = new();
     private readonly Queue<Exception> _exceptions = new();
     private readonly List<HttpRequestMessage> _requests = new();
+    private readonly List<string?> _requestBodies = new();
     private readonly object _sync = new();
+    private readonly bool _completeAsynchronously;
+
+    /// <param name="completeAsynchronously">
+    /// When true, every send yields before answering, as a real socket handler does.
+    /// A handler that always completes synchronously hides bugs in state that has to
+    /// survive an await (the client's credentials, for one).
+    /// </param>
+    public MockHttpMessageHandler(bool completeAsynchronously = false)
+    {
+        _completeAsynchronously = completeAsynchronously;
+    }
 
     /// <summary>
     /// All HTTP requests that were sent through this handler.
@@ -44,6 +56,22 @@ public class MockHttpMessageHandler : HttpMessageHandler
             lock (_sync)
             {
                 return _requests.ToList().AsReadOnly();
+            }
+        }
+    }
+
+    /// <summary>
+    /// The body of each request in <see cref="Requests"/>, read when it was sent
+    /// (null for a request without content). The client disposes a request's content
+    /// once the call returns, so it cannot be read back afterwards.
+    /// </summary>
+    public IReadOnlyList<string?> RequestBodies
+    {
+        get
+        {
+            lock (_sync)
+            {
+                return _requestBodies.ToList().AsReadOnly();
             }
         }
     }
@@ -109,10 +137,19 @@ public class MockHttpMessageHandler : HttpMessageHandler
         }
     }
 
-    protected override Task<HttpResponseMessage> SendAsync(
+    protected override async Task<HttpResponseMessage> SendAsync(
         HttpRequestMessage request,
         CancellationToken cancellationToken)
     {
+        var body = request.Content is null
+            ? null
+            : await request.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+
+        if (_completeAsynchronously)
+        {
+            await Task.Yield();
+        }
+
         Exception? exception = null;
         HttpResponseMessage? response = null;
 
@@ -120,6 +157,7 @@ public class MockHttpMessageHandler : HttpMessageHandler
         {
             // Store request for verification
             _requests.Add(request);
+            _requestBodies.Add(body);
 
             if (_exceptions.TryDequeue(out var queuedException))
             {
@@ -138,14 +176,14 @@ public class MockHttpMessageHandler : HttpMessageHandler
 
         if (response != null)
         {
-            return Task.FromResult(response);
+            return response;
         }
 
         // Default: 404 Not Found if nothing queued
-        return Task.FromResult(new HttpResponseMessage(HttpStatusCode.NotFound)
+        return new HttpResponseMessage(HttpStatusCode.NotFound)
         {
             Content = new StringContent("No response queued")
-        });
+        };
     }
 
     /// <summary>
@@ -158,6 +196,7 @@ public class MockHttpMessageHandler : HttpMessageHandler
             _responses.Clear();
             _exceptions.Clear();
             _requests.Clear();
+            _requestBodies.Clear();
         }
     }
 }

@@ -1,0 +1,24 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/v1/incident",
+    "auth": "bearer",
+    "body": {
+      "drone_id": "drone-001",
+      "confidence": 0.62,
+      "location": {
+        "latitude": 34.0525,
+        "longitude": -118.244,
+        "altitude": 95
+      },
+      "rationale": "smoke plume on the ridge"
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "status": "acknowledged",
+      "id": "drone-001"
+    }
+  }
+}

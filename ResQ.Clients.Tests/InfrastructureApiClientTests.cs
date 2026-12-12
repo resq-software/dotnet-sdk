@@ -208,41 +208,43 @@ public class InfrastructureApiClientTests : IDisposable
     }
 
     [Fact]
-    public async Task AuthenticateAsync_SeparateAsyncFlows_KeepSeparateAuthorizationHeaders()
+    public async Task AuthenticateAsync_TokenSurvivesTheAwait_WhenTheTransportCompletesAsynchronously()
     {
-        // Arrange
-        _mockHandler.QueueJsonResponse(HttpStatusCode.OK, JsonSerializer.Serialize(new InfraAuthResponse("token-1")));
-        _mockHandler.QueueJsonResponse(HttpStatusCode.OK, JsonSerializer.Serialize(new InfraAuthResponse("token-2")));
-        _mockHandler.QueueJsonResponse(HttpStatusCode.OK, JsonSerializer.Serialize(new HealthResponse("ok", true, true, true)));
-        _mockHandler.QueueJsonResponse(HttpStatusCode.OK, JsonSerializer.Serialize(new HealthResponse("ok", true, true, true)));
+        // A socket handler completes asynchronously. The token stored by an awaited
+        // AuthenticateAsync must still be there when the caller resumes. Held in an
+        // AsyncLocal it was set in the callee's context only, so every later request
+        // went out unauthenticated.
+        using var handler = new MockHttpMessageHandler(completeAsynchronously: true);
+        using var client = new InfrastructureApiClient("http://localhost:5000", handler);
+        handler.QueueJsonResponse(HttpStatusCode.OK, JsonSerializer.Serialize(new InfraAuthResponse("token-1")));
+        handler.QueueJsonResponse(HttpStatusCode.OK, JsonSerializer.Serialize(new HealthResponse("ok", true, true, true)));
 
-        var firstAuthenticated = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        var secondAuthenticated = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        (await client.AuthenticateAsync("user-1", "password-1")).Should().BeTrue();
+        await client.GetHealthAsync();
 
-        var flowOne = Task.Run(async () =>
-        {
-            (await _client.AuthenticateAsync("user-1", "password-1")).Should().BeTrue();
-            firstAuthenticated.SetResult();
-            await secondAuthenticated.Task;
-            await _client.GetHealthAsync();
-        });
+        // Parenthesised on purpose: `Authorization?.Parameter.Should()` short-circuits the
+        // whole assertion when the header is missing, which is how the test this replaces
+        // passed while no token was ever sent.
+        (handler.Requests[1].Headers.Authorization?.Parameter).Should().Be("token-1");
+    }
 
-        var flowTwo = Task.Run(async () =>
-        {
-            await firstAuthenticated.Task;
-            (await _client.AuthenticateAsync("user-2", "password-2")).Should().BeTrue();
-            secondAuthenticated.SetResult();
-            await _client.GetHealthAsync();
-        });
+    [Fact]
+    public async Task AuthenticateAsync_LatestCredentialAppliesToEveryLaterRequestOnTheInstance()
+    {
+        // One client instance holds one identity; callers needing two use two instances.
+        using var handler = new MockHttpMessageHandler(completeAsynchronously: true);
+        using var client = new InfrastructureApiClient("http://localhost:5000", handler);
+        handler.QueueJsonResponse(HttpStatusCode.OK, JsonSerializer.Serialize(new InfraAuthResponse("token-1")));
+        handler.QueueJsonResponse(HttpStatusCode.OK, JsonSerializer.Serialize(new InfraAuthResponse("token-2")));
+        handler.QueueJsonResponse(HttpStatusCode.OK, JsonSerializer.Serialize(new HealthResponse("ok", true, true, true)));
+        handler.QueueJsonResponse(HttpStatusCode.OK, JsonSerializer.Serialize(new HealthResponse("ok", true, true, true)));
 
-        await Task.WhenAll(flowOne, flowTwo);
+        await Task.Run(() => client.AuthenticateAsync("user-1", "password-1"));
+        await Task.Run(() => client.AuthenticateAsync("user-2", "password-2"));
+        await Task.WhenAll(Task.Run(() => client.GetHealthAsync()), Task.Run(() => client.GetHealthAsync()));
 
-        var healthRequests = _mockHandler.Requests
-            .Where(r => r.RequestUri?.AbsolutePath == "/health")
-            .ToList();
-
-        healthRequests.Should().HaveCount(2);
-        healthRequests[0].Headers.Authorization?.Parameter.Should().Be("token-1");
-        healthRequests[1].Headers.Authorization?.Parameter.Should().Be("token-2");
+        handler.Requests.Where(r => r.RequestUri?.AbsolutePath == "/health")
+            .Select(r => r.Headers.Authorization?.Parameter)
+            .Should().Equal("token-2", "token-2");
     }
 }
