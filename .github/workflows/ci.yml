@@ -32,7 +32,7 @@ jobs:
       security-events: write
       pull-requests: read
       actions: read
-    uses: resq-software/.github/.github/workflows/required.yml@f4b51a620aa1bf89c0bce4f434b36f92ff7d517d
+    uses: resq-software/.github/.github/workflows/required.yml@df80d139e942121d69697d02d3c0f59604842054  # main
     with:
       lang: dotnet
       dotnet-solution: ResQ.Sdk.sln
