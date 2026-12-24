@@ -106,6 +106,34 @@ if [[ "$(detect_os)" == "macos" ]]; then
     fi
 fi
 
+# Whether GIT_HOOKS_SKIP, as the hooks themselves would read it, turns the whole
+# hook off. This mirrors the canonical parser rather than approximating it:
+# tokens are separated by comma, colon or whitespace and compared case
+# insensitively, and a single unrecognised token makes the hook disregard the
+# variable entirely and run every check. So an unparseable value must not be
+# treated as "hooks disabled" here either - `all` disables, `all,bogus` does not.
+hooks_skipped_on_purpose() {
+    [ -n "${GIT_HOOKS_SKIP:-}" ] || return 1
+    local tok
+    local disables_everything=0
+    set -f  # tokens are parsed, never globbed
+    for tok in $(printf '%s' "${GIT_HOOKS_SKIP:-}" | tr ',:' '  ' | tr '[:upper:]' '[:lower:]'); do
+        case "$tok" in
+            all|1|true|yes|on)
+                disables_everything=1 ;;
+            0|false|no|off|none)
+                : ;;  # explicit "skip nothing"
+            audit|format|versioning|msg-format|wip-guard|force-push|branch-name|notify|ticket|local)
+                : ;;  # scoped skip; the hook still runs and still needs a backend
+            *)
+                set +f
+                return 1 ;;
+        esac
+    done
+    set +f
+    [ "$disables_everything" -eq 1 ]
+}
+
 # 5. Configure git hooks
 if [ -d "$PROJECT_ROOT/.git-hooks" ]; then
     log_info "Configuring git hooks..."
@@ -119,16 +147,36 @@ if [ -d "$PROJECT_ROOT/.git-hooks" ]; then
     # enabling the hooks without resq refuses the very next commit. Say that
     # here, instead of letting the first commit be where it is discovered.
     #
-    # The four locations below are the ones the hook itself searches, in the
-    # same order. Checking only $PATH would warn wrongly for the common
-    # install, which leaves resq in ~/.cargo/bin without putting it on PATH.
-    if ! command_exists resq \
-        && [ ! -x "$HOME/.cargo/bin/resq" ] \
-        && [ ! -x "$PROJECT_ROOT/target/release/resq" ] \
-        && [ ! -x "$PROJECT_ROOT/target/debug/resq" ]; then
-        log_warning "resq not found — hooks are enabled, so the next commit will be refused."
-        log_warning "  Install:  cargo install --git https://github.com/resq-software/crates resq-cli"
-        log_warning "  Or opt out on purpose:  export GIT_HOOKS_SKIP=all"
+    # The locations below are the ones the hook itself searches, in the same
+    # order. Checking only $PATH would warn wrongly for the common install,
+    # which leaves resq in ~/.cargo/bin without putting it on PATH. HOME is
+    # tested for emptiness first rather than written as "${HOME:-}": under
+    # `set -u` a bare $HOME aborts the script when it is unset, and the :-
+    # form would silently probe /.cargo/bin/resq, which is a different path.
+    resq_backend_found=0
+    if command_exists resq; then
+        resq_backend_found=1
+    elif [ -n "${HOME:-}" ] && [ -x "${HOME}/.cargo/bin/resq" ]; then
+        resq_backend_found=1
+    elif [ -x "$PROJECT_ROOT/target/release/resq" ]; then
+        resq_backend_found=1
+    elif [ -x "$PROJECT_ROOT/target/debug/resq" ]; then
+        resq_backend_found=1
+    fi
+
+    if [ "$resq_backend_found" -eq 0 ]; then
+        if hooks_skipped_on_purpose; then
+            # Nothing is about to be refused, so do not claim it will be, and do
+            # not recommend exporting a value that is already exported. Still say
+            # plainly that no checks will run: a silent skip is the hazard the
+            # hook's own parser was written to remove.
+            log_warning "resq not found, and GIT_HOOKS_SKIP=${GIT_HOOKS_SKIP} disables the hooks."
+            log_warning "  No ResQ checks will run, the secrets scan included."
+        else
+            log_warning "resq not found — hooks are enabled, so the next commit will be refused."
+            log_warning "  Install:  cargo install --git https://github.com/resq-software/crates resq-cli"
+            log_warning "  Or opt out on purpose:  export GIT_HOOKS_SKIP=all"
+        fi
     fi
 else
     log_warning ".git-hooks/ not found — skipping hook setup."
