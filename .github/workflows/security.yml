@@ -1,6 +1,17 @@
-# Copyright 2026 ResQ Software
-# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 ResQ Systems, Inc.
 #
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
 # Thin caller for the org-wide reusable security-scan workflow in
 # resq-software/.github.
 
@@ -36,7 +47,7 @@ jobs:
     # startup-fails for Dependabot's restricted context, which blocks Dependabot's own security
     # PRs. Dependabot already vetted the bump; push/schedule still scan the default branch.
     if: ${{ github.actor != 'dependabot[bot]' }}
-    uses: resq-software/.github/.github/workflows/security-scan.yml@9b8f49927aa789aef1a99e5afc4c1e2278b2dfc0
+    uses: resq-software/.github/.github/workflows/security-scan.yml@df80d139e942121d69697d02d3c0f59604842054 # main
     with:
       # `languages` is deliberately omitted. It defaults to "[]", and
       # security-scan gates its CodeQL job on
@@ -62,9 +73,8 @@ jobs:
       # comes from default setup, which runs the broader `extended` query
       # suite rather than the default suite this job used.
       enable-semgrep: true
-    # The reusable security-scan.yml does not declare a
-    # `workflow_call.secrets:` block, so explicit per-secret passing
-    # is rejected by GitHub Actions. `inherit` is required for
-    # SEMGREP_APP_TOKEN (and would also cover SNYK_TOKEN /
-    # GITLEAKS_LICENSE if those are enabled). Ack the zizmor warn.
+      enable-gitleaks: true
+    # `inherit` passes SEMGREP_APP_TOKEN, the only secret the scanners enabled
+    # here use. The reusable workflow also accepts it by name. Ack the zizmor
+    # warn.
     secrets: inherit  # zizmor: ignore[secrets-inherit]
