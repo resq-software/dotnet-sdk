@@ -1,0 +1,36 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/fleet/",
+    "auth": "bearer",
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "totalDrones": 1,
+      "idle": 1,
+      "onMission": 0,
+      "returning": 0,
+      "offline": 0,
+      "degraded": 0,
+      "drones": [
+        {
+          "droneId": "drone-001",
+          "status": "idle",
+          "location": {
+            "latitude": 34.0525,
+            "longitude": -118.244,
+            "altitude": 95
+          },
+          "battery": 85,
+          "health": "nominal",
+          "lastSeen": 1767225600000,
+          "registeredAt": 1767225600000,
+          "metadata": {},
+          "_cosLat": 0.8285248373367964
+        }
+      ]
+    }
+  }
+}

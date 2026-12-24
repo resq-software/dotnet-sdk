@@ -1,0 +1,17 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/auth/token",
+    "auth": "none",
+    "body": {
+      "apiKey": "fixture-invalid-api-key"
+    }
+  },
+  "response": {
+    "status": 401,
+    "body": {
+      "error": "Invalid API key",
+      "code": "UNAUTHORIZED"
+    }
+  }
+}

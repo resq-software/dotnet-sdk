@@ -1,0 +1,40 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/v1/telemetry/batch",
+    "auth": "none",
+    "body": {
+      "droneId": "drone-001",
+      "packets": [
+        {
+          "droneId": "drone-001",
+          "latitude": 34.0522,
+          "longitude": -118.2437,
+          "altitude": 100,
+          "battery": 85.5,
+          "flightMode": "AUTO",
+          "timestamp": 1767225600000
+        },
+        {
+          "droneId": "drone-001",
+          "latitude": 34.0523,
+          "longitude": -118.2436,
+          "altitude": 101.5,
+          "battery": 85,
+          "flightMode": "AUTO",
+          "timestamp": 1767225601000
+        }
+      ],
+      "detections": null
+    }
+  },
+  "response": {
+    "status": 401,
+    "body": {
+      "error": "Unauthorized: Bearer token or valid API key required",
+      "code": "UNKNOWN",
+      "path": "/v1/telemetry/batch",
+      "message": "Unauthorized: Bearer token or valid API key required"
+    }
+  }
+}
