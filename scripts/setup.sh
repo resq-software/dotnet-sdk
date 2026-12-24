@@ -112,6 +112,24 @@ if [ -d "$PROJECT_ROOT/.git-hooks" ]; then
     git -C "$PROJECT_ROOT" config core.hooksPath .git-hooks
     chmod +x "$PROJECT_ROOT"/.git-hooks/* 2>/dev/null || true
     log_success "Git hooks configured (.git-hooks/)."
+
+    # pre-commit fails closed when its backend is missing, deliberately: no
+    # backend means the secret scan did not run, and the hook is the
+    # compensating control for not licensing GitHub Secret Protection. So
+    # enabling the hooks without resq refuses the very next commit. Say that
+    # here, instead of letting the first commit be where it is discovered.
+    #
+    # The four locations below are the ones the hook itself searches, in the
+    # same order. Checking only $PATH would warn wrongly for the common
+    # install, which leaves resq in ~/.cargo/bin without putting it on PATH.
+    if ! command_exists resq \
+        && [ ! -x "$HOME/.cargo/bin/resq" ] \
+        && [ ! -x "$PROJECT_ROOT/target/release/resq" ] \
+        && [ ! -x "$PROJECT_ROOT/target/debug/resq" ]; then
+        log_warning "resq not found — hooks are enabled, so the next commit will be refused."
+        log_warning "  Install:  cargo install --git https://github.com/resq-software/crates resq-cli"
+        log_warning "  Or opt out on purpose:  export GIT_HOOKS_SKIP=all"
+    fi
 else
     log_warning ".git-hooks/ not found — skipping hook setup."
 fi
