@@ -1,0 +1,15 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/fleet/no-such-drone",
+    "auth": "bearer",
+    "body": null
+  },
+  "response": {
+    "status": 404,
+    "body": {
+      "error": "Drone not found",
+      "code": "NOT_FOUND"
+    }
+  }
+}

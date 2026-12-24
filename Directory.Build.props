@@ -25,14 +25,6 @@
     <ProduceReferenceAssembly>true</ProduceReferenceAssembly>
     <NuGetAudit>true</NuGetAudit>
     <NuGetAuditLevel>moderate</NuGetAuditLevel>
-
-    <!-- Commit a packages.lock.json per project. NuGetAudit above already warns
-         at restore time, but it is the only thing that looks: with no lock file
-         in the tree, osv-scanner finds no package sources at all here and the
-         NuGet graph is invisible to every scanner that reads committed state.
-         Lock files also make restores reproducible rather than re-resolving
-         floating versions on each machine. -->
-    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
   </PropertyGroup>
 
   <!-- Global Analysis Settings -->

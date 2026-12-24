@@ -1,0 +1,26 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/fleet/drone-001",
+    "auth": "bearer",
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "droneId": "drone-001",
+      "status": "idle",
+      "location": {
+        "latitude": 34.0525,
+        "longitude": -118.244,
+        "altitude": 95
+      },
+      "battery": 85,
+      "health": "nominal",
+      "lastSeen": 1767225600000,
+      "registeredAt": 1767225600000,
+      "metadata": {},
+      "_cosLat": 0.8285248373367964
+    }
+  }
+}
