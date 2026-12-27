@@ -1,5 +1,5 @@
 <!--
-  Copyright 2026 ResQ
+  Copyright 2026 ResQ Systems, Inc.
 
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
@@ -133,4 +133,4 @@
 
 ### Features
 
-* **ci:** inbound sync — create PR in resQ monorepo on push to main ([73ba44b](https://github.com/resq-software/dotnet-sdk/commit/73ba44b13f34e48d185c9f8826f64a0257ca461d))
+* **ci:** inbound sync — create PR in the internal source repository on push to main ([73ba44b](https://github.com/resq-software/dotnet-sdk/commit/73ba44b13f34e48d185c9f8826f64a0257ca461d))
