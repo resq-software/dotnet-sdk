@@ -41,8 +41,8 @@ public class ScenarioRunner
     /// <summary>
     /// Initializes a new instance of the <see cref="ScenarioRunner"/> class.
     /// </summary>
-    /// <param name="hce">Client for the coordination-hce service.</param>
-    /// <param name="infra">Client for the infrastructure-api service.</param>
+    /// <param name="hce">Client for the coordination service.</param>
+    /// <param name="infra">Client for the infrastructure service.</param>
     public ScenarioRunner(CoordinationHceClient hce, InfrastructureApiClient infra)
     {
         ArgumentNullException.ThrowIfNull(hce, nameof(hce));
@@ -55,8 +55,8 @@ public class ScenarioRunner
     /// <summary>
     /// Initializes a new instance of the <see cref="ScenarioRunner"/> class using service URLs.
     /// </summary>
-    /// <param name="hceUrl">Base URL of the coordination-hce service.</param>
-    /// <param name="infraUrl">Base URL of the infrastructure-api service.</param>
+    /// <param name="hceUrl">Base URL of the coordination service.</param>
+    /// <param name="infraUrl">Base URL of the infrastructure service.</param>
     public ScenarioRunner(string hceUrl = "http://localhost:3000", string infraUrl = "http://localhost:5000")
     {
         ArgumentNullException.ThrowIfNull(hceUrl, nameof(hceUrl));
@@ -283,7 +283,7 @@ public class ScenarioRunner
     /// </summary>
     /// <returns>True if all services are healthy; false otherwise.</returns>
     /// <remarks>
-    /// Verifies connectivity to both coordination-hce and infrastructure-api services.
+    /// Verifies connectivity to both the coordination and infrastructure services.
     /// Outputs health status to console.
     /// </remarks>
     public async Task<bool> CheckServicesAsync(CancellationToken ct = default)
@@ -293,41 +293,41 @@ public class ScenarioRunner
         try
         {
             var hceHealth = await _hce.GetHealthAsync(ct);
-            Console.WriteLine($"  ✅ coordination-hce: {hceHealth.Status}");
+            Console.WriteLine($"  ✅ coordination: {hceHealth.Status}");
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            Console.WriteLine($"  ❌ coordination-hce: {ex.Message}");
+            Console.WriteLine($"  ❌ coordination: {ex.Message}");
             return false;
         }
 
         try
         {
             var infraHealth = await _infra.GetHealthAsync(ct);
-            Console.WriteLine($"  ✅ infrastructure-api: {infraHealth.Status}");
+            Console.WriteLine($"  ✅ infrastructure: {infraHealth.Status}");
             Console.WriteLine($"     - Pinata: {(infraHealth.Pinata ? "✅" : "❌")}");
             Console.WriteLine($"     - Gemini: {(infraHealth.Gemini ? "✅" : "❌")}");
             Console.WriteLine($"     - Blockchain: {(infraHealth.Blockchain ? "✅" : "❌")}");
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            Console.WriteLine($"  ❌ infrastructure-api: {ex.Message}");
+            Console.WriteLine($"  ❌ infrastructure: {ex.Message}");
             return false;
         }
 
-        // Authenticate with infrastructure-api for protected endpoints (upload, blockchain)
+        // Authenticate with the infrastructure service for protected endpoints (upload, blockchain)
         var infraUser = Environment.GetEnvironmentVariable("INFRA_ADMIN_USERNAME");
         var infraPass = Environment.GetEnvironmentVariable("INFRA_ADMIN_PASSWORD");
 
         if (string.IsNullOrEmpty(infraUser) || string.IsNullOrEmpty(infraPass))
         {
-            Console.WriteLine("  ❌ infrastructure-api auth: INFRA_ADMIN_USERNAME and INFRA_ADMIN_PASSWORD must be set");
+            Console.WriteLine("  ❌ infrastructure auth: INFRA_ADMIN_USERNAME and INFRA_ADMIN_PASSWORD must be set");
             Console.WriteLine();
             return false;
         }
 
         var authed = await _infra.AuthenticateAsync(infraUser, infraPass, ct);
-        Console.WriteLine($"  {(authed ? "✅" : "❌")} infrastructure-api auth: {(authed ? "JWT acquired" : "failed")}");
+        Console.WriteLine($"  {(authed ? "✅" : "❌")} infrastructure auth: {(authed ? "JWT acquired" : "failed")}");
 
         if (!authed)
         {

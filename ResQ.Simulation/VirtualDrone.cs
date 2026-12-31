@@ -62,8 +62,8 @@ public class VirtualDrone
     /// </summary>
     /// <param name="droneId">Unique identifier for this drone.</param>
     /// <param name="startLocation">Initial geographic position of the drone.</param>
-    /// <param name="hce">Client for the coordination-hce service.</param>
-    /// <param name="infra">Client for the infrastructure-api service.</param>
+    /// <param name="hce">Client for the coordination service.</param>
+    /// <param name="infra">Client for the infrastructure service.</param>
     /// <exception cref="ArgumentException">Thrown when droneId is empty.</exception>
     /// <exception cref="ArgumentOutOfRangeException">Thrown when coordinates or altitude are invalid.</exception>
     public VirtualDrone(
@@ -218,7 +218,7 @@ public class VirtualDrone
 
         try
         {
-            // 1. Upload evidence image to infrastructure-api
+            // 1. Upload evidence image to the infrastructure service
             var fakeImage = GenerateFakeImage(type);
             var fileName = $"{_droneId}_{type}_{DateTimeOffset.UtcNow.ToUnixTimeSeconds()}.jpg";
             var upload = await _infra.UploadImageAsync(fakeImage, fileName, ct);

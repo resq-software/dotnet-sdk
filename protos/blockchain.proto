@@ -187,7 +187,7 @@ message AirspaceCrossing {
   SolanaTransaction tx = 9;
 }
 
-// Solana service methods — used by infrastructure-api Solana adapter
+// Solana service methods — used by the platform's Solana adapter
 service SolanaService {
   // Write a ProofOfDelivery on-chain via the resq-delivery program
   rpc RecordDelivery(ProofOfDelivery)              returns (SolanaTransaction);
