@@ -18,10 +18,10 @@
 using FluentAssertions;
 using Microsoft.Extensions.Logging;
 using Moq;
-using ResQ.Blockchain;
+using ResQ.Provenance;
 using Xunit;
 
-namespace ResQ.Blockchain.Tests;
+namespace ResQ.Provenance.Tests;
 
 /// <summary>
 /// Unit tests for the <see cref="MockNeoClient"/> implementation.

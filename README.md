@@ -41,7 +41,7 @@ The ResQ .NET SDK provides typed client libraries, domain models, and protocol b
 
 ## Features
 
-- **Neo N3 Blockchain Support:** Integrated auditing and data anchoring for mission-critical telemetry.
+- **Provenance Anchoring:** Integrated auditing and data anchoring for mission-critical telemetry, on Neo N3.
 - **SITL Simulation Harness:** Native tools to run Software-in-the-Loop simulations with virtual drone fleets.
 - **Protobuf-Native:** High-performance binary serialization using standardized `.proto` definitions.
 - **Typed Service Clients:** Robust wrappers for the ResQ Infrastructure and Coordination (coordination service) APIs.
@@ -49,7 +49,7 @@ The ResQ .NET SDK provides typed client libraries, domain models, and protocol b
 
 ## Architecture
 
-The SDK is organized into modular libraries. The `ResQ.Clients` and `ResQ.Blockchain` layers consume `ResQ.Core` models, while `ResQ.Protocols` provides the shared gRPC contract definitions.
+The SDK is organized into modular libraries. The `ResQ.Clients` and `ResQ.Provenance` layers consume `ResQ.Core` models, while `ResQ.Protocols` provides the shared gRPC contract definitions.
 
 ```mermaid
 C4Context
@@ -58,7 +58,7 @@ C4Context
     Person(operator, "Operator")
     System_Boundary(resq_sdk, "ResQ .NET SDK") {
         Component(clients, "ResQ.Clients", "HTTP/REST", "Service communication")
-        Component(blockchain, "ResQ.Blockchain", "Neo N3", "Audit trail anchoring")
+        Component(blockchain, "ResQ.Provenance", "Neo N3", "Audit trail anchoring")
         Component(storage, "ResQ.Storage", "IPFS/Pinata", "Evidence persistence")
     }
     
@@ -102,7 +102,7 @@ dotnet add package ResQ.Core
 dotnet add package ResQ.Clients
 
 # Blockchain integration
-dotnet add package ResQ.Blockchain
+dotnet add package ResQ.Provenance
 ```
 
 ## Quick Start
@@ -126,7 +126,7 @@ Console.WriteLine($"Current Battery: {telemetry.BatteryLevel}%");
 Secure mission data on the Neo N3 ledger:
 
 ```csharp
-using ResQ.Blockchain;
+using ResQ.Provenance;
 
 var neo = new NeoClient(new NeoClientOptions { RpcUrl = "http://localhost:10332" });
 var tx = await neo.AnchorMissionAsync(missionId: "mission-99", dataHash: "ipfs://...");
@@ -201,7 +201,7 @@ dotnet test -c Release
 
 The `ResQ.Clients.Tests` project uses `MockHttpMessageHandler` to simulate HTTP responses, allowing for thorough testing of resilience policies like retries and circuit breakers without actual network calls.
 
-The `ResQ.Blockchain` project provides `MockNeoClient` for testing blockchain interactions in memory.
+The `ResQ.Provenance` project provides `MockNeoClient` for testing ledger interactions in memory.
 
 To facilitate testing of your own code that uses the ResQ SDK, you can leverage these mock implementations:
 

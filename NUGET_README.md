@@ -23,7 +23,12 @@ ResQ provides .NET 9 packages for integrating with the ResQ disaster-response pl
 - `ResQ.Core`: core domain models and shared utilities
 - `ResQ.Clients`: typed HTTP service clients
 - `ResQ.Protocols`: protobuf-generated contracts and helpers
-- `ResQ.Blockchain`: blockchain integration and mock clients
+- `ResQ.Provenance`: provenance anchoring and mock clients (succeeds `ResQ.Blockchain`)
+
+> `ResQ.Blockchain` is superseded by `ResQ.Provenance` as of 0.7.0. The types are
+> the same except that the `BlockchainEvent` family is now the `ProvenanceEvent`
+> family; the namespace is `ResQ.Provenance`. `ResQ.Blockchain` receives no further
+> releases.
 - `ResQ.Storage`: storage adapters for mission data and telemetry
 - `ResQ.Simulation`: simulation harness utilities
 
@@ -33,7 +38,7 @@ ResQ provides .NET 9 packages for integrating with the ResQ disaster-response pl
 dotnet add package ResQ.Core
 dotnet add package ResQ.Clients
 dotnet add package ResQ.Protocols
-dotnet add package ResQ.Blockchain
+dotnet add package ResQ.Provenance
 dotnet add package ResQ.Storage
 dotnet add package ResQ.Simulation
 ```
