@@ -76,7 +76,20 @@ jobs:
           found=0
           for f in "$RUNNER_TEMP"/artifacts/*.nupkg; do
             found=$((found + 1))
-            got=$(basename "$f" .nupkg | sed -E 's/^.*\.([0-9]+\.[0-9]+\.[0-9]+.*)$/\1/')
+            # Read the version the package DECLARES, not one parsed back out of
+            # its filename. `ResQ.Core.1.2.3-alpha.4.5.6.nupkg` defeats a filename
+            # regex -- the greedy match lands on `4.5.6` -- and the mismatch would
+            # then block a legitimate publish. The nuspec is the authority.
+            # Dependencies carry `version=` as an ATTRIBUTE, not an element, so
+            # matching the element cannot pick one up by accident.
+            got=$(unzip -p "$f" '*.nuspec' \
+                  | tr -d '\r' \
+                  | sed -n 's;.*<version>\([^<]*\)</version>.*;\1;p' \
+                  | head -1)
+            if [ -z "$got" ]; then
+              echo "::error title=no-version::$(basename "$f") has no <version> in its nuspec; refusing to publish a package whose version cannot be read"
+              exit 1
+            fi
             if [ "$got" != "$want" ]; then
               echo "::error title=version-mismatch::$(basename "$f") is $got, tag says $want"
               exit 1
