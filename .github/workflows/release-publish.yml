@@ -1,0 +1,107 @@
+# Copyright 2026 ResQ Systems, Inc.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+name: Publish to NuGet
+
+# Publishing is the one thing here that cannot be undone: a pushed version is
+# immutable on nuget.org, so this workflow proves the build before it pushes
+# and then waits for a human.
+#
+# This lives in its own file on purpose. A trusted-publishing policy is bound to
+# a workflow FILE NAME, so putting the push in ci.yml would mean any job in
+# ci.yml holding `id-token: write` could mint a publish key -- and ci.yml also
+# runs on pull_request. Keeping it here means the policy authorises this file
+# and nothing else.
+
+on:
+  push:
+    tags: ["v*"]
+
+# No job gets a token it does not ask for.
+permissions: {}
+
+jobs:
+  publish:
+    name: Pack and push
+    runs-on: ubuntu-latest
+    # Gate: the environment requires a reviewer, so no tag publishes itself.
+    environment: release
+    permissions:
+      id-token: write # mint the OIDC token nuget.org exchanges for a temp key
+    env:
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # MinVer derives the package version from the tag and its history, so
+          # a shallow clone silently produces an -alpha version instead.
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@3e891b0cb619bf60e2c25674b222b8940e2c1c25 # v4.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Build
+        run: dotnet build ResQ.Sdk.sln -c Release
+
+      - name: Test
+        # ci.yml also gates the tag, but its result is not a precondition of
+        # this workflow, and approving a deployment is not the same as reading
+        # the test log. Publishing is irreversible; re-run them here.
+        run: dotnet test ResQ.Sdk.sln -c Release --no-build
+
+      - name: Pack
+        run: dotnet pack ResQ.Sdk.sln -c Release --no-build -o "$RUNNER_TEMP/artifacts"
+
+      - name: Assert every package version matches the tag
+        # A mismatch means MinVer did not see the tag -- a shallow fetch, or a
+        # tag pushed before the commit it points at. Catch it before the push,
+        # because there is no "after" to catch it in.
+        run: |
+          set -euo pipefail
+          want="${TAG#v}"
+          shopt -s nullglob
+          found=0
+          for f in "$RUNNER_TEMP"/artifacts/*.nupkg; do
+            found=$((found + 1))
+            got=$(basename "$f" .nupkg | sed -E 's/^.*\.([0-9]+\.[0-9]+\.[0-9]+.*)$/\1/')
+            if [ "$got" != "$want" ]; then
+              echo "::error title=version-mismatch::$(basename "$f") is $got, tag says $want"
+              exit 1
+            fi
+          done
+          if [ "$found" -eq 0 ]; then
+            echo "::error title=no-packages::pack produced no .nupkg; refusing to report success"
+            exit 1
+          fi
+          echo "ok: $found package(s) at $want"
+
+      # Request the key immediately before the push: it is valid for one hour,
+      # and each OIDC token mints exactly one key, once.
+      - name: NuGet login (OIDC)
+        id: login
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
+        with:
+          user: ${{ secrets.NUGET_USER }}
+
+      - name: Push
+        env:
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+        run: |
+          set -euo pipefail
+          dotnet nuget push "$RUNNER_TEMP/artifacts/*.nupkg" \
+            --source https://api.nuget.org/v3/index.json \
+            --api-key "$NUGET_API_KEY" \
+            --skip-duplicate
