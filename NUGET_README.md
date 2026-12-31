@@ -16,7 +16,7 @@
 
 # ResQ .NET SDK
 
-ResQ provides .NET 9 packages for integrating with the ResQ autonomous disaster-response platform.
+ResQ provides .NET 9 packages for integrating with the ResQ disaster-response platform.
 
 ## Packages
 

@@ -44,8 +44,8 @@ public record TelemetryPacket
     /// <summary>Unique identifier for the drone.</summary>
     public required string DroneId { get; init; }
 
-    /// <summary>Optional swarm identifier if the drone is part of a swarm.</summary>
-    public string? SwarmId { get; init; }
+    /// <summary>Optional fleet identifier if the drone is part of a fleet.</summary>
+    public string? FleetId { get; init; }
 
     /// <summary>Sequence number for ordering telemetry packets.</summary>
     public ulong SequenceNumber { get; init; }
@@ -86,16 +86,16 @@ public record TelemetryPacket
     /// <summary>Mission completion percentage (0-100).</summary>
     public float MissionProgressPercent { get; init; }
 
-    /// <summary>List of AI detections from this telemetry packet.</summary>
+    /// <summary>List of detections from this telemetry packet.</summary>
     public List<Detection> Detections { get; init; } = new();
 }
 
 /// <summary>
-/// Represents an AI detection result from drone sensors.
+/// Represents a detection result from drone sensors.
 /// </summary>
 /// <remarks>
 /// Detection records contain information about objects or phenomena identified
-/// by the AI vision system, including location, confidence, and evidence links.
+/// by the onboard vision system, including location, confidence, and evidence links.
 /// </remarks>
 /// <example>
 /// <code>
@@ -117,7 +117,7 @@ public record Detection
     /// <summary>Type of object or phenomenon detected.</summary>
     public DetectionType Type { get; init; }
 
-    /// <summary>AI confidence score (0.0 to 1.0).</summary>
+    /// <summary>Detection confidence score (0.0 to 1.0).</summary>
     public float Confidence { get; init; }
 
     /// <summary>Geographic location of the detection.</summary>

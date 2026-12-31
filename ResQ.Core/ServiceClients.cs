@@ -21,15 +21,15 @@ using System.Text.Json;
 namespace ResQ.Core;
 
 /// <summary>
-/// Client for the HCE (Human-Centric Emergency) coordination layer.
+/// Client for the coordination service.
 /// </summary>
 /// <remarks>
 /// Provides methods for sending telemetry and reporting detections to the
-/// HCE coordination service.
+/// coordination service.
 /// </remarks>
 /// <example>
 /// <code>
-/// var client = new HceClient("http://localhost:3000");
+/// var client = new CoordinationClient("http://localhost:3000");
 ///
 /// var success = await client.SendTelemetryAsync(telemetryPacket);
 /// if (success)
@@ -38,21 +38,21 @@ namespace ResQ.Core;
 /// }
 /// </code>
 /// </example>
-public sealed class HceClient : IDisposable
+public sealed class CoordinationClient : IDisposable
 {
     private readonly HttpClient _httpClient;
 
     /// <summary>
-    /// Initializes a new instance of the <see cref="HceClient"/> class.
+    /// Initializes a new instance of the <see cref="CoordinationClient"/> class.
     /// </summary>
-    /// <param name="baseUrl">Base URL of the HCE service.</param>
-    public HceClient(string baseUrl = "http://localhost:3000")
+    /// <param name="baseUrl">Base URL of the coordination service.</param>
+    public CoordinationClient(string baseUrl = "http://localhost:3000")
     {
         _httpClient = new HttpClient { BaseAddress = new Uri(baseUrl) };
     }
 
     /// <summary>
-    /// Sends telemetry data from a drone to the HCE service.
+    /// Sends telemetry data from a drone to the coordination service.
     /// </summary>
     /// <param name="packet">The telemetry packet to send.</param>
     /// <param name="ct">Cancellation token.</param>
@@ -72,7 +72,7 @@ public sealed class HceClient : IDisposable
     }
 
     /// <summary>
-    /// Reports a critical detection to the HCE service.
+    /// Reports a critical detection to the coordination service.
     /// </summary>
     /// <param name="detection">The detection to report.</param>
     /// <param name="droneId">ID of the drone that made the detection.</param>
@@ -101,15 +101,15 @@ public sealed class HceClient : IDisposable
 }
 
 /// <summary>
-/// Client for the PDIE (Predictive Disaster Intelligence Engine) service.
+/// Client for the analytics service.
 /// </summary>
 /// <remarks>
 /// Provides access to predictive alerts and risk assessments from the
-/// intelligence layer.
+/// analytics service.
 /// </remarks>
 /// <example>
 /// <code>
-/// var client = new PdieClient("http://localhost:8000");
+/// var client = new AnalyticsClient("http://localhost:8000");
 ///
 /// var alerts = await client.GetPreAlertsAsync("sector-7");
 /// foreach (var alert in alerts)
@@ -118,15 +118,15 @@ public sealed class HceClient : IDisposable
 /// }
 /// </code>
 /// </example>
-public sealed class PdieClient : IDisposable
+public sealed class AnalyticsClient : IDisposable
 {
     private readonly HttpClient _httpClient;
 
     /// <summary>
-    /// Initializes a new instance of the <see cref="PdieClient"/> class.
+    /// Initializes a new instance of the <see cref="AnalyticsClient"/> class.
     /// </summary>
-    /// <param name="baseUrl">Base URL of the PDIE service.</param>
-    public PdieClient(string baseUrl = "http://localhost:8000")
+    /// <param name="baseUrl">Base URL of the analytics service.</param>
+    public AnalyticsClient(string baseUrl = "http://localhost:8000")
     {
         _httpClient = new HttpClient { BaseAddress = new Uri(baseUrl) };
     }
@@ -157,40 +157,40 @@ public sealed class PdieClient : IDisposable
 }
 
 /// <summary>
-/// Client for the DTSOP (Drone Tactical Strategy Optimization) service.
+/// Client for the planning service.
 /// </summary>
 /// <remarks>
-/// Provides access to optimization strategies and deployment recommendations
-/// from the simulation layer.
+/// Provides access to deployment strategies and recommendations
+/// from the planning service.
 /// </remarks>
 /// <example>
 /// <code>
-/// var client = new DtsopClient("http://localhost:9000");
+/// var client = new PlanningClient("http://localhost:9000");
 ///
 /// var strategy = await client.RequestStrategyAsync("scenario-001");
 /// Console.WriteLine($"Coverage: {strategy.EstimatedCoveragePercent:F1}%");
 /// </code>
 /// </example>
-public sealed class DtsopClient : IDisposable
+public sealed class PlanningClient : IDisposable
 {
     private readonly HttpClient _httpClient;
 
     /// <summary>
-    /// Initializes a new instance of the <see cref="DtsopClient"/> class.
+    /// Initializes a new instance of the <see cref="PlanningClient"/> class.
     /// </summary>
-    /// <param name="baseUrl">Base URL of the DTSOP service.</param>
-    public DtsopClient(string baseUrl = "http://localhost:9000")
+    /// <param name="baseUrl">Base URL of the planning service.</param>
+    public PlanningClient(string baseUrl = "http://localhost:9000")
     {
         _httpClient = new HttpClient { BaseAddress = new Uri(baseUrl) };
     }
 
     /// <summary>
-    /// Requests an optimization strategy for a scenario.
+    /// Requests a deployment strategy for a scenario.
     /// </summary>
     /// <param name="scenarioId">ID of the scenario to optimize.</param>
     /// <param name="ct">Cancellation token.</param>
-    /// <returns>The optimization strategy.</returns>
-    public async Task<OptimizationStrategy> RequestStrategyAsync(
+    /// <returns>The deployment strategy.</returns>
+    public async Task<DeploymentPlan> RequestStrategyAsync(
         string scenarioId,
         CancellationToken ct = default)
     {
@@ -199,7 +199,7 @@ public sealed class DtsopClient : IDisposable
         response.EnsureSuccessStatusCode();
 
         var json = await response.Content.ReadAsStringAsync(ct).ConfigureAwait(false);
-        return JsonSerializer.Deserialize<OptimizationStrategy>(json)
+        return JsonSerializer.Deserialize<DeploymentPlan>(json)
             ?? throw new InvalidOperationException("Failed to parse strategy");
     }
 
