@@ -17,6 +17,7 @@
 
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
+using System.Text.Json.Serialization;
 using Microsoft.Extensions.Logging;
 
 namespace ResQ.Clients;
@@ -235,7 +236,7 @@ public record HealthResponse(
     string Status,
     bool Pinata,
     bool Gemini,
-    bool Blockchain
+    [property: JsonPropertyName("blockchain")] bool Blockchain
 );
 
 /// <summary>
