@@ -180,11 +180,11 @@ public enum AlertSeverity
 }
 
 /// <summary>
-/// Defines types of detections that can be identified by drone sensors and AI systems.
+/// Defines types of detections that can be identified by drone sensors and onboard vision systems.
 /// </summary>
 /// <remarks>
 /// These detection types represent the various objects, phenomena, and situations
-/// that the ResQ AI detection system can identify from drone sensor data including
+/// that the ResQ detection system can identify from drone sensor data including
 /// visual, thermal, and multi-spectral imagery.
 /// </remarks>
 /// <example>
@@ -301,7 +301,7 @@ public enum MissionType
     Assessment = 4,
 
     /// <summary>
-    /// Return to base mission - autonomous return to home.
+    /// Return to base mission - unattended return to home.
     /// </summary>
     ReturnToBase = 5
 }

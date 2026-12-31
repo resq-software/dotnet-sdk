@@ -205,7 +205,7 @@ public record AuthResponse(string Token);
 /// </summary>
 /// <param name="DroneId">The unique identifier of the drone.</param>
 /// <param name="Packets">List of telemetry packets in this batch.</param>
-/// <param name="Detections">Optional list of AI detections from this batch.</param>
+/// <param name="Detections">Optional list of detections from this batch.</param>
 public record TelemetryBatchRequest(
     string DroneId,
     List<TelemetryPacket> Packets,
@@ -233,10 +233,10 @@ public record TelemetryPacket(
 );
 
 /// <summary>
-/// A detection result from the drone's AI system.
+/// A detection result from the drone's onboard detection system.
 /// </summary>
 /// <param name="Type">Type of detection (e.g., "FIRE", "FLOOD", "PERSON").</param>
-/// <param name="Confidence">AI confidence score (0.0 to 1.0).</param>
+/// <param name="Confidence">Detection confidence score (0.0 to 1.0).</param>
 /// <param name="Location">Geographic location of the detection.</param>
 /// <param name="Timestamp">Unix timestamp when detection occurred.</param>
 public record Detection(
@@ -283,7 +283,7 @@ public record FleetStatus(
 );
 
 /// <summary>
-/// Health check response from coordination service service.
+/// Health check response from the coordination service.
 /// </summary>
 /// <param name="Status">Health status (e.g., "healthy", "degraded").</param>
 public record CoordinationHealthResponse(string Status);

@@ -26,7 +26,7 @@ namespace ResQ.Blockchain;
 /// the block height at which it was included.
 /// </remarks>
 /// <param name="TransactionHash">The hexadecimal hash of the transaction.</param>
-/// <param name="IsConfirmed">True if the transaction has been confirmed on-chain.</param>
+/// <param name="IsConfirmed">True if the transaction has been confirmed by the network.</param>
 /// <param name="BlockHeight">The block number where the transaction was included.</param>
 /// <param name="Timestamp">The UTC timestamp when the result was created.</param>
 /// <example>

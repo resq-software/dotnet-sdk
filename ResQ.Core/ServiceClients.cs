@@ -45,14 +45,14 @@ public sealed class CoordinationClient : IDisposable
     /// <summary>
     /// Initializes a new instance of the <see cref="CoordinationClient"/> class.
     /// </summary>
-    /// <param name="baseUrl">Base URL of the coordination service service.</param>
+    /// <param name="baseUrl">Base URL of the coordination service.</param>
     public CoordinationClient(string baseUrl = "http://localhost:3000")
     {
         _httpClient = new HttpClient { BaseAddress = new Uri(baseUrl) };
     }
 
     /// <summary>
-    /// Sends telemetry data from a drone to the coordination service service.
+    /// Sends telemetry data from a drone to the coordination service.
     /// </summary>
     /// <param name="packet">The telemetry packet to send.</param>
     /// <param name="ct">Cancellation token.</param>
@@ -72,7 +72,7 @@ public sealed class CoordinationClient : IDisposable
     }
 
     /// <summary>
-    /// Reports a critical detection to the coordination service service.
+    /// Reports a critical detection to the coordination service.
     /// </summary>
     /// <param name="detection">The detection to report.</param>
     /// <param name="droneId">ID of the drone that made the detection.</param>
@@ -125,7 +125,7 @@ public sealed class AnalyticsClient : IDisposable
     /// <summary>
     /// Initializes a new instance of the <see cref="AnalyticsClient"/> class.
     /// </summary>
-    /// <param name="baseUrl">Base URL of the analytics service service.</param>
+    /// <param name="baseUrl">Base URL of the analytics service.</param>
     public AnalyticsClient(string baseUrl = "http://localhost:8000")
     {
         _httpClient = new HttpClient { BaseAddress = new Uri(baseUrl) };
@@ -178,7 +178,7 @@ public sealed class PlanningClient : IDisposable
     /// <summary>
     /// Initializes a new instance of the <see cref="PlanningClient"/> class.
     /// </summary>
-    /// <param name="baseUrl">Base URL of the planning service service.</param>
+    /// <param name="baseUrl">Base URL of the planning service.</param>
     public PlanningClient(string baseUrl = "http://localhost:9000")
     {
         _httpClient = new HttpClient { BaseAddress = new Uri(baseUrl) };

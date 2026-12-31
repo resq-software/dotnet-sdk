@@ -41,7 +41,7 @@ public class VirtualDrone
     private const double MAX_ALTITUDE_METERS = 120.0;         // Maximum flight altitude
 
     // Detection constants
-    private const double MIN_CONFIDENCE = 0.75;               // Minimum AI confidence
+    private const double MIN_CONFIDENCE = 0.75;               // Minimum detection confidence
     private const double CONFIDENCE_RANGE = 0.25;             // Range for random confidence
     private const int FAKE_IMAGE_SIZE_BYTES = 1024;           // Size of generated fake images
 

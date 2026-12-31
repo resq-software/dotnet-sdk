@@ -137,16 +137,16 @@ public class ScenarioRunner
     }
 
     /// <summary>
-    /// Scenario 2: Swarm of N drones coordinated search (5 minutes).
+    /// Scenario 2: Fleet of N drones coordinated search (5 minutes).
     /// Tests coordination and concurrent telemetry.
     /// </summary>
     /// <param name="droneCount">Number of drones to simulate (1-10,000)</param>
-    public async Task RunSwarmSurveyAsync(int droneCount = 10, CancellationToken ct = default)
+    public async Task RunFleetSurveyAsync(int droneCount = 10, CancellationToken ct = default)
     {
         ValidateDroneCount(droneCount, nameof(droneCount));
 
         Console.WriteLine($"\n╔══════════════════════════════════════════════════════════════╗");
-        Console.WriteLine($"║  Scenario 2: {droneCount}-Drone Swarm Survey (5 min)");
+        Console.WriteLine($"║  Scenario 2: {droneCount}-Drone Fleet Survey (5 min)");
         Console.WriteLine($"╚══════════════════════════════════════════════════════════════╝\n");
 
         var tasks = new List<Task>();
@@ -154,7 +154,7 @@ public class ScenarioRunner
         for (int i = 0; i < droneCount; i++)
         {
             var drone = new VirtualDrone(
-                $"drone-swarm-{i:D2}",
+                $"drone-fleet-{i:D2}",
                 new Location(
                     37.7749 + (i * 0.001), // Spread out drones
                     -122.4194 + (i * 0.001),
@@ -178,7 +178,7 @@ public class ScenarioRunner
 
         await Task.WhenAll(tasks);
 
-        Console.WriteLine($"\n✅ {droneCount}-drone swarm complete\n");
+        Console.WriteLine($"\n✅ {droneCount}-drone fleet complete\n");
     }
 
     /// <summary>

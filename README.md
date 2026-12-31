@@ -17,7 +17,7 @@
 # ResQ .NET SDK
 
 <p align="center">
-  A collection of .NET 9 client libraries for interacting with the ResQ autonomous disaster-response platform.
+  A collection of .NET 9 client libraries for interacting with the ResQ disaster-response platform.
 </p>
 
 <p align="center">
@@ -37,7 +37,7 @@
 
 ## Overview
 
-The ResQ .NET SDK provides typed client libraries, domain models, and protocol bindings for the [ResQ platform](https://resq.software). It targets .NET 9 and facilitates high-performance communication with autonomous drone fleets, blockchain-based telemetry anchoring, and disaster simulation environments.
+The ResQ .NET SDK provides typed client libraries, domain models, and protocol bindings for the [ResQ platform](https://resq.software). It targets .NET 9 and facilitates high-performance communication with drone fleets, blockchain-based telemetry anchoring, and disaster simulation environments.
 
 ## Features
 
