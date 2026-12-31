@@ -118,7 +118,7 @@ public class PlatformApiClient : BaseServiceClient
     /// Records a blockchain event via the infrastructure service's Neo N3 adapter.
     /// Uses timeout and circuit-breaker handling without replaying the mutation on failure.
     /// </summary>
-    public async Task<BlockchainEventResponse> RecordEventAsync(BlockchainEventRequest evt, CancellationToken ct = default)
+    public async Task<ProvenanceEventResponse> RecordEventAsync(ProvenanceEventRequest evt, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(evt, nameof(evt));
 
@@ -138,7 +138,7 @@ public class PlatformApiClient : BaseServiceClient
             .ConfigureAwait(false);
 
         response.EnsureSuccessStatusCode();
-        var result = await response.Content.ReadFromJsonAsync<BlockchainEventResponse>(cancellationToken: ct)
+        var result = await response.Content.ReadFromJsonAsync<ProvenanceEventResponse>(cancellationToken: ct)
             .ConfigureAwait(false);
         return result ?? throw new InvalidOperationException("Blockchain response was null");
     }
@@ -188,7 +188,7 @@ public record UploadResponse(string Cid, long Size, string GatewayUrl);
 /// <summary>
 /// Request to record a blockchain event via the infrastructure service.
 /// </summary>
-public record BlockchainEventRequest(
+public record ProvenanceEventRequest(
     string EventId,
     string EventType,
     string Payload,
@@ -200,7 +200,7 @@ public record BlockchainEventRequest(
 /// <summary>
 /// Response from recording a blockchain event.
 /// </summary>
-public record BlockchainEventResponse(
+public record ProvenanceEventResponse(
     string EventId,
     string EventType,
     long Timestamp,

@@ -226,7 +226,7 @@ public class VirtualDrone
             Console.WriteLine($"[{_droneId}] 📤 Evidence uploaded: {upload.Cid}");
 
             // 2. Record event on blockchain
-            var evt = new BlockchainEventRequest(
+            var evt = new ProvenanceEventRequest(
                 EventId: Guid.NewGuid().ToString(),
                 EventType: $"{type}_DETECTED",
                 Payload: System.Text.Json.JsonSerializer.Serialize(new

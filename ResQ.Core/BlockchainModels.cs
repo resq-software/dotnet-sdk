@@ -26,10 +26,10 @@ namespace ResQ.Core;
 /// </remarks>
 /// <example>
 /// <code>
-/// var evt = new BlockchainEvent
+/// var evt = new ProvenanceEvent
 /// {
 ///     EventId = "evt-001",
-///     EventType = BlockchainEventType.IncidentDetected,
+///     EventType = ProvenanceEventType.IncidentDetected,
 ///     Location = new Location(37.7749, -122.4194),
 ///     EvidenceCid = "Qmabc123...",
 ///     Metadata = new Dictionary&lt;string, object&gt;
@@ -40,13 +40,13 @@ namespace ResQ.Core;
 /// };
 /// </code>
 /// </example>
-public record BlockchainEvent
+public record ProvenanceEvent
 {
     /// <summary>Unique identifier for this event.</summary>
     public required string EventId { get; init; }
 
     /// <summary>Type of blockchain event.</summary>
-    public BlockchainEventType EventType { get; init; }
+    public ProvenanceEventType EventType { get; init; }
 
     /// <summary>UTC timestamp when the event occurred.</summary>
     public DateTimeOffset Timestamp { get; init; } = DateTimeOffset.UtcNow;

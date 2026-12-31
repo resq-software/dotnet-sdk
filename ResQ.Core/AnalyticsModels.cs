@@ -71,7 +71,7 @@ public record PreAlert
 /// </remarks>
 /// <example>
 /// <code>
-/// var strategy = new OptimizationStrategy
+/// var strategy = new DeploymentPlan
 /// {
 ///     StrategyId = "strat-001",
 ///     ScenarioId = "scen-001",
@@ -84,7 +84,7 @@ public record PreAlert
 /// };
 /// </code>
 /// </example>
-public record OptimizationStrategy
+public record DeploymentPlan
 {
     /// <summary>Unique identifier for this strategy.</summary>
     public required string StrategyId { get; init; }

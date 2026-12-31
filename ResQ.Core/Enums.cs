@@ -166,16 +166,16 @@ public enum DetectionType
 /// </remarks>
 /// <example>
 /// <code>
-/// var evt = new BlockchainEvent
+/// var evt = new ProvenanceEvent
 /// {
-///     EventType = BlockchainEventType.IncidentDetected,
+///     EventType = ProvenanceEventType.IncidentDetected,
 ///     Timestamp = DateTimeOffset.UtcNow,
 ///     Location = incident.Location
 /// };
 /// await neoClient.RecordEventAsync(evt);
 /// </code>
 /// </example>
-public enum BlockchainEventType
+public enum ProvenanceEventType
 {
     /// <summary>Unspecified or unknown event type.</summary>
     Unspecified,

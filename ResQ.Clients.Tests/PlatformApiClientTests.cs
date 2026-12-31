@@ -103,10 +103,10 @@ public class PlatformApiClientTests : IDisposable
     public async Task RecordEventAsync_ValidEvent_SendsCorrectRequest()
     {
         // Arrange
-        var expectedResponse = new BlockchainEventResponse("evt-1", "EVIDENCE_RECORDED", 1700000000, "0xabc");
+        var expectedResponse = new ProvenanceEventResponse("evt-1", "EVIDENCE_RECORDED", 1700000000, "0xabc");
         _mockHandler.QueueJsonResponse(HttpStatusCode.OK, JsonSerializer.Serialize(expectedResponse));
 
-        var request = new BlockchainEventRequest(
+        var request = new ProvenanceEventRequest(
             EventId: "evt-1",
             EventType: "EVIDENCE_RECORDED",
             Payload: "{\"cid\": \"Qm1\"}",

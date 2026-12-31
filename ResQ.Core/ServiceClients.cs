@@ -190,7 +190,7 @@ public sealed class PlanningClient : IDisposable
     /// <param name="scenarioId">ID of the scenario to optimize.</param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>The deployment strategy.</returns>
-    public async Task<OptimizationStrategy> RequestStrategyAsync(
+    public async Task<DeploymentPlan> RequestStrategyAsync(
         string scenarioId,
         CancellationToken ct = default)
     {
@@ -199,7 +199,7 @@ public sealed class PlanningClient : IDisposable
         response.EnsureSuccessStatusCode();
 
         var json = await response.Content.ReadAsStringAsync(ct).ConfigureAwait(false);
-        return JsonSerializer.Deserialize<OptimizationStrategy>(json)
+        return JsonSerializer.Deserialize<DeploymentPlan>(json)
             ?? throw new InvalidOperationException("Failed to parse strategy");
     }
 
