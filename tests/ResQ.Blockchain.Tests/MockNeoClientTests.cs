@@ -61,7 +61,7 @@ public class MockNeoClientTests
     public async Task RecordEventAsync_ShouldReturnValidTransactionResult()
     {
         // Arrange
-        var evt = new BlockchainEvent(
+        var evt = new ProvenanceEvent(
             EventId: "evt-001",
             EventType: "IncidentDetected",
             Payload: "{\"incidentId\":\"inc-001\",\"severity\":\"High\"}",
@@ -86,8 +86,8 @@ public class MockNeoClientTests
     public async Task RecordEventAsync_WithMultipleEvents_ShouldGenerateUniqueTxHashes()
     {
         // Arrange
-        var evt1 = new BlockchainEvent("evt-001", "Type1", "{}", null, DateTimeOffset.UtcNow);
-        var evt2 = new BlockchainEvent("evt-002", "Type2", "{}", null, DateTimeOffset.UtcNow);
+        var evt1 = new ProvenanceEvent("evt-001", "Type1", "{}", null, DateTimeOffset.UtcNow);
+        var evt2 = new ProvenanceEvent("evt-002", "Type2", "{}", null, DateTimeOffset.UtcNow);
 
         // Act
         var result1 = await _client.RecordEventAsync(evt1);
@@ -176,7 +176,7 @@ public class MockNeoClientTests
     {
         // Arrange
         var incidentId = "inc-test-001";
-        var evt = new BlockchainEvent(
+        var evt = new ProvenanceEvent(
             EventId: "evt-001",
             EventType: "IncidentDetected",
             Payload: $"{{\"incidentId\":\"{incidentId}\"}}",
@@ -209,7 +209,7 @@ public class MockNeoClientTests
     public async Task RecordEventAsync_WithCancellationToken_ShouldRespectCancellation()
     {
         // Arrange
-        var evt = new BlockchainEvent("evt-001", "Test", "{}", null, DateTimeOffset.UtcNow);
+        var evt = new ProvenanceEvent("evt-001", "Test", "{}", null, DateTimeOffset.UtcNow);
         var cts = new CancellationTokenSource();
         cts.Cancel();
 
@@ -227,7 +227,7 @@ public class MockNeoClientTests
     public async Task RecordEventAsync_WithDifferentEventTypes_ShouldSucceed(string eventType)
     {
         // Arrange
-        var evt = new BlockchainEvent(
+        var evt = new ProvenanceEvent(
             EventId: $"evt-{Guid.NewGuid()}",
             EventType: eventType,
             Payload: "{}",
@@ -248,7 +248,7 @@ public class MockNeoClientTests
     {
         // Arrange
         var cid = "QmTestCID123";
-        var evt = new BlockchainEvent(
+        var evt = new ProvenanceEvent(
             EventId: "evt-001",
             EventType: "EvidenceSubmitted",
             Payload: "{}",
@@ -270,7 +270,7 @@ public class MockNeoClientTests
     {
         // Arrange
         var tasks = Enumerable.Range(0, 10).Select(i =>
-            _client.RecordEventAsync(new BlockchainEvent(
+            _client.RecordEventAsync(new ProvenanceEvent(
                 EventId: $"evt-{i}",
                 EventType: "Test",
                 Payload: "{}",
@@ -294,9 +294,9 @@ public class MockNeoClientTests
         var incidentId = "inc-multi-001";
         var events = new[]
         {
-            new BlockchainEvent($"evt-1", "Type1", $"{{\"incidentId\":\"{incidentId}\"}}", null, DateTimeOffset.UtcNow),
-            new BlockchainEvent($"evt-2", "Type2", $"{{\"incidentId\":\"{incidentId}\"}}", null, DateTimeOffset.UtcNow),
-            new BlockchainEvent($"evt-3", "Type3", $"{{\"incidentId\":\"{incidentId}\"}}", null, DateTimeOffset.UtcNow)
+            new ProvenanceEvent($"evt-1", "Type1", $"{{\"incidentId\":\"{incidentId}\"}}", null, DateTimeOffset.UtcNow),
+            new ProvenanceEvent($"evt-2", "Type2", $"{{\"incidentId\":\"{incidentId}\"}}", null, DateTimeOffset.UtcNow),
+            new ProvenanceEvent($"evt-3", "Type3", $"{{\"incidentId\":\"{incidentId}\"}}", null, DateTimeOffset.UtcNow)
         };
 
         foreach (var evt in events)

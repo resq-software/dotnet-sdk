@@ -35,41 +35,41 @@ public class ScenarioRunner
     private const double MIN_ALTITUDE = 10.0; // N19: matches VirtualDrone.MIN_ALTITUDE_METERS to prevent false-valid then constructor crash
     private const double MAX_ALTITUDE = 500.0; // 500m max altitude
 
-    private readonly CoordinationHceClient _hce;
-    private readonly InfrastructureApiClient _infra;
+    private readonly CoordinationHttpClient _coordination;
+    private readonly PlatformApiClient _platform;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="ScenarioRunner"/> class.
     /// </summary>
-    /// <param name="hce">Client for the coordination-hce service.</param>
-    /// <param name="infra">Client for the infrastructure-api service.</param>
-    public ScenarioRunner(CoordinationHceClient hce, InfrastructureApiClient infra)
+    /// <param name="coordination">Client for the coordination service.</param>
+    /// <param name="platform">Client for the infrastructure service.</param>
+    public ScenarioRunner(CoordinationHttpClient coordination, PlatformApiClient platform)
     {
-        ArgumentNullException.ThrowIfNull(hce, nameof(hce));
-        ArgumentNullException.ThrowIfNull(infra, nameof(infra));
+        ArgumentNullException.ThrowIfNull(coordination, nameof(coordination));
+        ArgumentNullException.ThrowIfNull(platform, nameof(platform));
 
-        _hce = hce;
-        _infra = infra;
+        _coordination = coordination;
+        _platform = platform;
     }
 
     /// <summary>
     /// Initializes a new instance of the <see cref="ScenarioRunner"/> class using service URLs.
     /// </summary>
-    /// <param name="hceUrl">Base URL of the coordination-hce service.</param>
-    /// <param name="infraUrl">Base URL of the infrastructure-api service.</param>
-    public ScenarioRunner(string hceUrl = "http://localhost:3000", string infraUrl = "http://localhost:5000")
+    /// <param name="coordinationUrl">Base URL of the coordination service.</param>
+    /// <param name="platformUrl">Base URL of the infrastructure service.</param>
+    public ScenarioRunner(string coordinationUrl = "http://localhost:3000", string platformUrl = "http://localhost:5000")
     {
-        ArgumentNullException.ThrowIfNull(hceUrl, nameof(hceUrl));
-        ArgumentNullException.ThrowIfNull(infraUrl, nameof(infraUrl));
+        ArgumentNullException.ThrowIfNull(coordinationUrl, nameof(coordinationUrl));
+        ArgumentNullException.ThrowIfNull(platformUrl, nameof(platformUrl));
 
-        if (!Uri.TryCreate(hceUrl, UriKind.Absolute, out _))
-            throw new ArgumentException("Invalid HCE URL format", nameof(hceUrl));
+        if (!Uri.TryCreate(coordinationUrl, UriKind.Absolute, out _))
+            throw new ArgumentException("Invalid coordination URL format", nameof(coordinationUrl));
 
-        if (!Uri.TryCreate(infraUrl, UriKind.Absolute, out _))
-            throw new ArgumentException("Invalid infrastructure API URL format", nameof(infraUrl));
+        if (!Uri.TryCreate(platformUrl, UriKind.Absolute, out _))
+            throw new ArgumentException("Invalid infrastructure API URL format", nameof(platformUrl));
 
-        _hce = new CoordinationHceClient(hceUrl);
-        _infra = new InfrastructureApiClient(infraUrl);
+        _coordination = new CoordinationHttpClient(coordinationUrl);
+        _platform = new PlatformApiClient(platformUrl);
     }
 
     /// <summary>
@@ -126,8 +126,8 @@ public class ScenarioRunner
         var drone = new VirtualDrone(
             "drone-survey-01",
             new Location(37.7749, -122.4194, 50.0),
-            _hce,
-            _infra
+            _coordination,
+            _platform
         );
 
         using var cts = new CancellationTokenSource(TimeSpan.FromMinutes(2));
@@ -137,16 +137,16 @@ public class ScenarioRunner
     }
 
     /// <summary>
-    /// Scenario 2: Swarm of N drones coordinated search (5 minutes).
+    /// Scenario 2: Fleet of N drones coordinated search (5 minutes).
     /// Tests coordination and concurrent telemetry.
     /// </summary>
     /// <param name="droneCount">Number of drones to simulate (1-10,000)</param>
-    public async Task RunSwarmSurveyAsync(int droneCount = 10, CancellationToken ct = default)
+    public async Task RunFleetSurveyAsync(int droneCount = 10, CancellationToken ct = default)
     {
         ValidateDroneCount(droneCount, nameof(droneCount));
 
         Console.WriteLine($"\n╔══════════════════════════════════════════════════════════════╗");
-        Console.WriteLine($"║  Scenario 2: {droneCount}-Drone Swarm Survey (5 min)");
+        Console.WriteLine($"║  Scenario 2: {droneCount}-Drone Fleet Survey (5 min)");
         Console.WriteLine($"╚══════════════════════════════════════════════════════════════╝\n");
 
         var tasks = new List<Task>();
@@ -154,14 +154,14 @@ public class ScenarioRunner
         for (int i = 0; i < droneCount; i++)
         {
             var drone = new VirtualDrone(
-                $"drone-swarm-{i:D2}",
+                $"drone-fleet-{i:D2}",
                 new Location(
                     37.7749 + (i * 0.001), // Spread out drones
                     -122.4194 + (i * 0.001),
                     50.0
                 ),
-                _hce,
-                _infra
+                _coordination,
+                _platform
             );
 
             var task = Task.Run(async () =>
@@ -178,7 +178,7 @@ public class ScenarioRunner
 
         await Task.WhenAll(tasks);
 
-        Console.WriteLine($"\n✅ {droneCount}-drone swarm complete\n");
+        Console.WriteLine($"\n✅ {droneCount}-drone fleet complete\n");
     }
 
     /// <summary>
@@ -216,8 +216,8 @@ public class ScenarioRunner
                             -122.41 + (capturedI / 10) * 0.01,
                             50.0
                         ),
-                        _hce,
-                        _infra
+                        _coordination,
+                        _platform
                     );
 
                     using var cts = new CancellationTokenSource(TimeSpan.FromMinutes(3));
@@ -262,8 +262,8 @@ public class ScenarioRunner
             var drone = new VirtualDrone(
                 $"flood-{i:D2}",
                 incidentLocation, // All at same spot
-                _hce,
-                _infra
+                _coordination,
+                _platform
             );
 
             return Task.Run(async () =>
@@ -283,7 +283,7 @@ public class ScenarioRunner
     /// </summary>
     /// <returns>True if all services are healthy; false otherwise.</returns>
     /// <remarks>
-    /// Verifies connectivity to both coordination-hce and infrastructure-api services.
+    /// Verifies connectivity to both the coordination and infrastructure services.
     /// Outputs health status to console.
     /// </remarks>
     public async Task<bool> CheckServicesAsync(CancellationToken ct = default)
@@ -292,42 +292,42 @@ public class ScenarioRunner
 
         try
         {
-            var hceHealth = await _hce.GetHealthAsync(ct);
-            Console.WriteLine($"  ✅ coordination-hce: {hceHealth.Status}");
+            var coordinationHealth = await _coordination.GetHealthAsync(ct);
+            Console.WriteLine($"  ✅ coordination: {coordinationHealth.Status}");
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            Console.WriteLine($"  ❌ coordination-hce: {ex.Message}");
+            Console.WriteLine($"  ❌ coordination: {ex.Message}");
             return false;
         }
 
         try
         {
-            var infraHealth = await _infra.GetHealthAsync(ct);
-            Console.WriteLine($"  ✅ infrastructure-api: {infraHealth.Status}");
-            Console.WriteLine($"     - Pinata: {(infraHealth.Pinata ? "✅" : "❌")}");
-            Console.WriteLine($"     - Gemini: {(infraHealth.Gemini ? "✅" : "❌")}");
-            Console.WriteLine($"     - Blockchain: {(infraHealth.Blockchain ? "✅" : "❌")}");
+            var platformHealth = await _platform.GetHealthAsync(ct);
+            Console.WriteLine($"  ✅ infrastructure: {platformHealth.Status}");
+            Console.WriteLine($"     - Pinata: {(platformHealth.Pinata ? "✅" : "❌")}");
+            Console.WriteLine($"     - Gemini: {(platformHealth.Gemini ? "✅" : "❌")}");
+            Console.WriteLine($"     - Blockchain: {(platformHealth.Blockchain ? "✅" : "❌")}");
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            Console.WriteLine($"  ❌ infrastructure-api: {ex.Message}");
+            Console.WriteLine($"  ❌ infrastructure: {ex.Message}");
             return false;
         }
 
-        // Authenticate with infrastructure-api for protected endpoints (upload, blockchain)
-        var infraUser = Environment.GetEnvironmentVariable("INFRA_ADMIN_USERNAME");
-        var infraPass = Environment.GetEnvironmentVariable("INFRA_ADMIN_PASSWORD");
+        // Authenticate with the infrastructure service for protected endpoints (upload, blockchain)
+        var platformUser = Environment.GetEnvironmentVariable("PLATFORM_ADMIN_USERNAME");
+        var platformPass = Environment.GetEnvironmentVariable("PLATFORM_ADMIN_PASSWORD");
 
-        if (string.IsNullOrEmpty(infraUser) || string.IsNullOrEmpty(infraPass))
+        if (string.IsNullOrEmpty(platformUser) || string.IsNullOrEmpty(platformPass))
         {
-            Console.WriteLine("  ❌ infrastructure-api auth: INFRA_ADMIN_USERNAME and INFRA_ADMIN_PASSWORD must be set");
+            Console.WriteLine("  ❌ infrastructure auth: PLATFORM_ADMIN_USERNAME and PLATFORM_ADMIN_PASSWORD must be set");
             Console.WriteLine();
             return false;
         }
 
-        var authed = await _infra.AuthenticateAsync(infraUser, infraPass, ct);
-        Console.WriteLine($"  {(authed ? "✅" : "❌")} infrastructure-api auth: {(authed ? "JWT acquired" : "failed")}");
+        var authed = await _platform.AuthenticateAsync(platformUser, platformPass, ct);
+        Console.WriteLine($"  {(authed ? "✅" : "❌")} infrastructure auth: {(authed ? "JWT acquired" : "failed")}");
 
         if (!authed)
         {

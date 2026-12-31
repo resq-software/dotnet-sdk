@@ -26,7 +26,7 @@ namespace ResQ.Blockchain;
 /// the block height at which it was included.
 /// </remarks>
 /// <param name="TransactionHash">The hexadecimal hash of the transaction.</param>
-/// <param name="IsConfirmed">True if the transaction has been confirmed on-chain.</param>
+/// <param name="IsConfirmed">True if the transaction has been confirmed by the network.</param>
 /// <param name="BlockHeight">The block number where the transaction was included.</param>
 /// <param name="Timestamp">The UTC timestamp when the result was created.</param>
 /// <example>
@@ -66,7 +66,7 @@ public record TransactionResult(
 /// <param name="Timestamp">UTC timestamp when the event occurred.</param>
 /// <example>
 /// <code>
-/// var evt = new BlockchainEvent(
+/// var evt = new ProvenanceEvent(
 ///     EventId: "evt-001",
 ///     EventType: "IncidentDetected",
 ///     Payload: "{\"incidentId\":\"inc-001\",\"severity\":\"High\"}",
@@ -77,7 +77,7 @@ public record TransactionResult(
 /// var result = await neoClient.RecordEventAsync(evt);
 /// </code>
 /// </example>
-public record BlockchainEvent(
+public record ProvenanceEvent(
     string EventId,
     string EventType,
     string Payload,
@@ -180,7 +180,7 @@ public record EvidenceRecord(
 ///         _neoClient = neoClient;
 ///     }
 ///     
-///     public async Task RecordIncidentAsync(BlockchainEvent evt)
+///     public async Task RecordIncidentAsync(ProvenanceEvent evt)
 ///     {
 ///         var result = await _neoClient.RecordEventAsync(evt);
 ///         if (result.IsConfirmed)
@@ -209,7 +209,7 @@ public interface INeoClient
     /// </remarks>
     /// <example>
     /// <code>
-    /// var evt = new BlockchainEvent(
+    /// var evt = new ProvenanceEvent(
     ///     EventId: "evt-001",
     ///     EventType: "IncidentDetected",
     ///     Payload: "{\"id\":\"inc-001\"}",
@@ -222,7 +222,7 @@ public interface INeoClient
     /// </code>
     /// </example>
     Task<TransactionResult> RecordEventAsync(
-        BlockchainEvent evt,
+        ProvenanceEvent evt,
         CancellationToken cancellationToken = default);
 
     /// <summary>
@@ -327,7 +327,7 @@ public interface INeoClient
     /// <param name="incidentId">The unique identifier of the incident.</param>
     /// <param name="cancellationToken">Cancellation token for the operation.</param>
     /// <returns>
-    /// A read-only list of <see cref="BlockchainEvent"/> records associated with the incident.
+    /// A read-only list of <see cref="ProvenanceEvent"/> records associated with the incident.
     /// Returns an empty list if no events are found.
     /// </returns>
     /// <exception cref="OperationCanceledException">Thrown when the operation is cancelled.</exception>
@@ -344,7 +344,7 @@ public interface INeoClient
     /// }
     /// </code>
     /// </example>
-    Task<IReadOnlyList<BlockchainEvent>> GetEventsByIncidentAsync(
+    Task<IReadOnlyList<ProvenanceEvent>> GetEventsByIncidentAsync(
         string incidentId,
         CancellationToken cancellationToken = default);
 

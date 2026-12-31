@@ -32,10 +32,10 @@ namespace ResQ.Core;
 /// <code>
 /// using var client = new NeoClient(new NeoConfig { MockMode = true });
 ///
-/// var evt = new BlockchainEvent
+/// var evt = new ProvenanceEvent
 /// {
 ///     EventId = "evt-001",
-///     EventType = BlockchainEventType.IncidentDetected
+///     EventType = ProvenanceEventType.IncidentDetected
 /// };
 ///
 /// var result = await client.RecordEventAsync(evt);
@@ -70,7 +70,7 @@ public sealed class NeoClient : IDisposable
     /// <param name="ct">Cancellation token.</param>
     /// <returns>Transaction result including hash and status.</returns>
     public async Task<TransactionResult> RecordEventAsync(
-        BlockchainEvent evt,
+        ProvenanceEvent evt,
         CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(evt, nameof(evt));
@@ -169,10 +169,10 @@ public sealed class NeoClient : IDisposable
         ArgumentNullException.ThrowIfNull(evidenceCid, nameof(evidenceCid));
         ArgumentNullException.ThrowIfNull(evidenceType, nameof(evidenceType));
 
-        var evt = new BlockchainEvent
+        var evt = new ProvenanceEvent
         {
             EventId = $"ev-{incidentId}-{Guid.NewGuid():N}",
-            EventType = BlockchainEventType.EvidenceSubmitted,
+            EventType = ProvenanceEventType.EvidenceSubmitted,
             EvidenceCid = evidenceCid,
             Metadata = new Dictionary<string, object>
             {

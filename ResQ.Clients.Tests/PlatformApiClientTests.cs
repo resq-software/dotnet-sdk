@@ -24,18 +24,18 @@ using Xunit;
 namespace ResQ.Clients.Tests;
 
 /// <summary>
-/// Tests for InfrastructureApiClient specific functionality.
-/// Follows the same pattern as CoordinationHceClientTests.
+/// Tests for PlatformApiClient specific functionality.
+/// Follows the same pattern as CoordinationHttpClientTests.
 /// </summary>
-public class InfrastructureApiClientTests : IDisposable
+public class PlatformApiClientTests : IDisposable
 {
     private readonly MockHttpMessageHandler _mockHandler;
-    private readonly InfrastructureApiClient _client;
+    private readonly PlatformApiClient _client;
 
-    public InfrastructureApiClientTests()
+    public PlatformApiClientTests()
     {
         _mockHandler = new MockHttpMessageHandler();
-        _client = new InfrastructureApiClient("http://localhost:5000", _mockHandler);
+        _client = new PlatformApiClient("http://localhost:5000", _mockHandler);
     }
 
     public void Dispose()
@@ -103,10 +103,10 @@ public class InfrastructureApiClientTests : IDisposable
     public async Task RecordEventAsync_ValidEvent_SendsCorrectRequest()
     {
         // Arrange
-        var expectedResponse = new BlockchainEventResponse("evt-1", "EVIDENCE_RECORDED", 1700000000, "0xabc");
+        var expectedResponse = new ProvenanceEventResponse("evt-1", "EVIDENCE_RECORDED", 1700000000, "0xabc");
         _mockHandler.QueueJsonResponse(HttpStatusCode.OK, JsonSerializer.Serialize(expectedResponse));
 
-        var request = new BlockchainEventRequest(
+        var request = new ProvenanceEventRequest(
             EventId: "evt-1",
             EventType: "EVIDENCE_RECORDED",
             Payload: "{\"cid\": \"Qm1\"}",
@@ -184,10 +184,10 @@ public class InfrastructureApiClientTests : IDisposable
     // ---- ServiceName ----
 
     [Fact]
-    public void ServiceName_IsInfrastructureAPI()
+    public void ServiceName_IsPlatformApi()
     {
         // The service name is protected, but we can verify constructor doesn't throw
-        var client = new InfrastructureApiClient();
+        var client = new PlatformApiClient();
         client.Dispose();
     }
 
@@ -196,14 +196,14 @@ public class InfrastructureApiClientTests : IDisposable
     [Fact]
     public void Constructor_EmptyUrl_Throws()
     {
-        var act = () => new InfrastructureApiClient("");
+        var act = () => new PlatformApiClient("");
         act.Should().Throw<ArgumentException>();
     }
 
     [Fact]
     public void Constructor_InvalidUrl_Throws()
     {
-        var act = () => new InfrastructureApiClient("not-a-url");
+        var act = () => new PlatformApiClient("not-a-url");
         act.Should().Throw<ArgumentException>();
     }
 
@@ -211,8 +211,8 @@ public class InfrastructureApiClientTests : IDisposable
     public async Task AuthenticateAsync_SeparateAsyncFlows_KeepSeparateAuthorizationHeaders()
     {
         // Arrange
-        _mockHandler.QueueJsonResponse(HttpStatusCode.OK, JsonSerializer.Serialize(new InfraAuthResponse("token-1")));
-        _mockHandler.QueueJsonResponse(HttpStatusCode.OK, JsonSerializer.Serialize(new InfraAuthResponse("token-2")));
+        _mockHandler.QueueJsonResponse(HttpStatusCode.OK, JsonSerializer.Serialize(new PlatformAuthResponse("token-1")));
+        _mockHandler.QueueJsonResponse(HttpStatusCode.OK, JsonSerializer.Serialize(new PlatformAuthResponse("token-2")));
         _mockHandler.QueueJsonResponse(HttpStatusCode.OK, JsonSerializer.Serialize(new HealthResponse("ok", true, true, true)));
         _mockHandler.QueueJsonResponse(HttpStatusCode.OK, JsonSerializer.Serialize(new HealthResponse("ok", true, true, true)));
 

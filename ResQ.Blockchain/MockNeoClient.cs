@@ -49,7 +49,7 @@ namespace ResQ.Blockchain;
 public class MockNeoClient : INeoClient
 {
     private readonly ILogger<MockNeoClient> _logger;
-    private readonly ConcurrentDictionary<string, ConcurrentBag<BlockchainEvent>> _eventsByIncident = new();
+    private readonly ConcurrentDictionary<string, ConcurrentBag<ProvenanceEvent>> _eventsByIncident = new();
     private long _blockHeight = 1000000;
 
     /// <summary>
@@ -90,7 +90,7 @@ public class MockNeoClient : INeoClient
     /// </remarks>
     /// <example>
     /// <code>
-    /// var evt = new BlockchainEvent(
+    /// var evt = new ProvenanceEvent(
     ///     EventId: "evt-001",
     ///     EventType: "IncidentDetected",
     ///     Payload: "{\"incident\":\"inc-001\"}",
@@ -103,7 +103,7 @@ public class MockNeoClient : INeoClient
     /// </code>
     /// </example>
     public Task<TransactionResult> RecordEventAsync(
-        BlockchainEvent evt,
+        ProvenanceEvent evt,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(evt, nameof(evt));
@@ -118,7 +118,7 @@ public class MockNeoClient : INeoClient
 
         // Index by incident ID extracted from payload, falling back to EventId
         var incidentId = ExtractIncidentId(evt.Payload) ?? evt.EventId;
-        _eventsByIncident.GetOrAdd(incidentId, _ => new ConcurrentBag<BlockchainEvent>()).Add(evt);
+        _eventsByIncident.GetOrAdd(incidentId, _ => new ConcurrentBag<ProvenanceEvent>()).Add(evt);
 
         return Task.FromResult(new TransactionResult(
             txHash,
@@ -284,13 +284,13 @@ public class MockNeoClient : INeoClient
             evidence.IncidentId, evidence.IpfsCid, txHash);
 
         // Index the evidence event under its incident ID so GetEventsByIncidentAsync can find it
-        var evidenceEvent = new BlockchainEvent(
+        var evidenceEvent = new ProvenanceEvent(
             EventId: txHash,
             EventType: "EvidenceRecorded",
             Payload: JsonSerializer.Serialize(new { evidence.IncidentId, evidence.IpfsCid, evidence.ContentType }),
             IpfsCid: evidence.IpfsCid,
             Timestamp: DateTimeOffset.UtcNow);
-        _eventsByIncident.GetOrAdd(evidence.IncidentId, _ => new ConcurrentBag<BlockchainEvent>()).Add(evidenceEvent);
+        _eventsByIncident.GetOrAdd(evidence.IncidentId, _ => new ConcurrentBag<ProvenanceEvent>()).Add(evidenceEvent);
 
         return Task.FromResult(new TransactionResult(
             txHash,
@@ -315,7 +315,7 @@ public class MockNeoClient : INeoClient
     /// <example>
     /// <code>
     /// // First record some events
-    /// var evt1 = new BlockchainEvent(..., Payload: "{\"incident\":\"inc-001\"}");
+    /// var evt1 = new ProvenanceEvent(..., Payload: "{\"incident\":\"inc-001\"}");
     /// await mockClient.RecordEventAsync(evt1);
     ///
     /// // Then retrieve them
@@ -323,7 +323,7 @@ public class MockNeoClient : INeoClient
     /// Console.WriteLine($"Found {events.Count} events");
     /// </code>
     /// </example>
-    public Task<IReadOnlyList<BlockchainEvent>> GetEventsByIncidentAsync(
+    public Task<IReadOnlyList<ProvenanceEvent>> GetEventsByIncidentAsync(
         string incidentId,
         CancellationToken cancellationToken = default)
     {
@@ -332,10 +332,10 @@ public class MockNeoClient : INeoClient
 
         if (_eventsByIncident.TryGetValue(incidentId, out var events))
         {
-            return Task.FromResult<IReadOnlyList<BlockchainEvent>>(events.ToArray());
+            return Task.FromResult<IReadOnlyList<ProvenanceEvent>>(events.ToArray());
         }
 
-        return Task.FromResult<IReadOnlyList<BlockchainEvent>>(Array.Empty<BlockchainEvent>());
+        return Task.FromResult<IReadOnlyList<ProvenanceEvent>>(Array.Empty<ProvenanceEvent>());
     }
 
     /// <summary>

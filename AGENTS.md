@@ -5,7 +5,7 @@ Core .NET libraries and service clients for the ResQ platform. Provides typed AP
 
 ## Workspace Layout
 - `ResQ.Core/` — Shared models, enums, extensions, telemetry, and service client interfaces.
-- `ResQ.Clients/` — Typed HTTP clients: `InfrastructureApiClient`, `CoordinationHceClient`, `BaseServiceClient`.
+- `ResQ.Clients/` — Typed HTTP clients: `PlatformApiClient`, `CoordinationHttpClient`, `BaseServiceClient`.
 - `ResQ.Clients.Tests/` — Integration and unit tests for all clients.
 - `ResQ.Blockchain/` — Neo blockchain client (`INeoClient`, `NeoClientOptions`).
 - `ResQ.Protocols/` — Protobuf-generated types and protocol extensions.

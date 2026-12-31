@@ -24,17 +24,17 @@ using Xunit;
 namespace ResQ.Clients.Tests;
 
 /// <summary>
-/// Tests for CoordinationHceClient specific functionality.
+/// Tests for CoordinationHttpClient specific functionality.
 /// </summary>
-public class CoordinationHceClientTests : IDisposable
+public class CoordinationHttpClientTests : IDisposable
 {
     private readonly MockHttpMessageHandler _mockHandler;
-    private readonly CoordinationHceClient _client;
+    private readonly CoordinationHttpClient _client;
 
-    public CoordinationHceClientTests()
+    public CoordinationHttpClientTests()
     {
         _mockHandler = new MockHttpMessageHandler();
-        _client = new CoordinationHceClient("http://localhost:5000", _mockHandler);
+        _client = new CoordinationHttpClient("http://localhost:5000", _mockHandler);
     }
 
     public void Dispose()
@@ -242,8 +242,8 @@ public class CoordinationHceClientTests : IDisposable
         // Arrange
         _mockHandler.QueueJsonResponse(HttpStatusCode.OK, JsonSerializer.Serialize(new AuthResponse("token-1")));
         _mockHandler.QueueJsonResponse(HttpStatusCode.OK, JsonSerializer.Serialize(new AuthResponse("token-2")));
-        _mockHandler.QueueJsonResponse(HttpStatusCode.OK, JsonSerializer.Serialize(new HceHealthResponse("ok")));
-        _mockHandler.QueueJsonResponse(HttpStatusCode.OK, JsonSerializer.Serialize(new HceHealthResponse("ok")));
+        _mockHandler.QueueJsonResponse(HttpStatusCode.OK, JsonSerializer.Serialize(new CoordinationHealthResponse("ok")));
+        _mockHandler.QueueJsonResponse(HttpStatusCode.OK, JsonSerializer.Serialize(new CoordinationHealthResponse("ok")));
 
         var firstAuthenticated = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var secondAuthenticated = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);

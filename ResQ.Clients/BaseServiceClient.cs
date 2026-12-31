@@ -45,7 +45,7 @@ public abstract class BaseServiceClient : IDisposable
     protected virtual int RequestTimeoutSec => 10;
 
     /// <summary>
-    /// Service name for logging purposes (e.g., "Infrastructure API", "Coordination HCE").
+    /// Service name for logging purposes (e.g., "Platform API", "Coordination").
     /// </summary>
     protected abstract string ServiceName { get; }
 

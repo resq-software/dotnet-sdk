@@ -22,21 +22,21 @@ using Microsoft.Extensions.Logging;
 namespace ResQ.Clients;
 
 /// <summary>
-/// HTTP client for infrastructure-api (Rust/Axum) service.
+/// HTTP client for the infrastructure service (Rust/Axum).
 /// Provides methods to upload evidence, record blockchain events, and manage incidents.
 /// Inherits resilience patterns from <see cref="BaseServiceClient"/>.
 /// </summary>
-public class InfrastructureApiClient : BaseServiceClient
+public class PlatformApiClient : BaseServiceClient
 {
-    protected override string ServiceName => "Infrastructure API";
+    protected override string ServiceName => "Platform API";
 
-    public InfrastructureApiClient(string baseUrl = "http://localhost:5000", HttpMessageHandler? handler = null, ILogger? logger = null)
+    public PlatformApiClient(string baseUrl = "http://localhost:5000", HttpMessageHandler? handler = null, ILogger? logger = null)
         : base(baseUrl, handler, logger)
     {
     }
 
     /// <summary>
-    /// Authenticates with infrastructure-api to get a JWT token.
+    /// Authenticates with the infrastructure service to get a JWT token.
     /// Sets the Authorization header for subsequent requests.
     /// </summary>
     public async Task<bool> AuthenticateAsync(string username, string password, CancellationToken ct = default)
@@ -61,7 +61,7 @@ public class InfrastructureApiClient : BaseServiceClient
                 return false;
             }
 
-            var result = await response.Content.ReadFromJsonAsync<InfraAuthResponse>()
+            var result = await response.Content.ReadFromJsonAsync<PlatformAuthResponse>()
                 .ConfigureAwait(false);
 
             if (result?.Token != null)
@@ -82,7 +82,7 @@ public class InfrastructureApiClient : BaseServiceClient
     }
 
     /// <summary>
-    /// Uploads an image to IPFS via infrastructure-api.
+    /// Uploads an image to IPFS via the infrastructure service.
     /// Uses timeout and circuit-breaker handling without replaying the upload on failure.
     /// </summary>
     public async Task<UploadResponse> UploadImageAsync(byte[] imageData, string fileName, CancellationToken ct = default)
@@ -115,10 +115,10 @@ public class InfrastructureApiClient : BaseServiceClient
     }
 
     /// <summary>
-    /// Records a blockchain event via infrastructure-api Neo N3 adapter.
+    /// Records a blockchain event via the infrastructure service's Neo N3 adapter.
     /// Uses timeout and circuit-breaker handling without replaying the mutation on failure.
     /// </summary>
-    public async Task<BlockchainEventResponse> RecordEventAsync(BlockchainEventRequest evt, CancellationToken ct = default)
+    public async Task<ProvenanceEventResponse> RecordEventAsync(ProvenanceEventRequest evt, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(evt, nameof(evt));
 
@@ -138,7 +138,7 @@ public class InfrastructureApiClient : BaseServiceClient
             .ConfigureAwait(false);
 
         response.EnsureSuccessStatusCode();
-        var result = await response.Content.ReadFromJsonAsync<BlockchainEventResponse>(cancellationToken: ct)
+        var result = await response.Content.ReadFromJsonAsync<ProvenanceEventResponse>(cancellationToken: ct)
             .ConfigureAwait(false);
         return result ?? throw new InvalidOperationException("Blockchain response was null");
     }
@@ -165,7 +165,7 @@ public class InfrastructureApiClient : BaseServiceClient
     }
 
     /// <summary>
-    /// Gets infrastructure-api health status.
+    /// Gets the infrastructure service health status.
     /// Includes retry logic for transient read failures.
     /// </summary>
     public async Task<HealthResponse> GetHealthAsync(CancellationToken ct = default)
@@ -186,9 +186,9 @@ public class InfrastructureApiClient : BaseServiceClient
 public record UploadResponse(string Cid, long Size, string GatewayUrl);
 
 /// <summary>
-/// Request to record a blockchain event via infrastructure-api.
+/// Request to record a blockchain event via the infrastructure service.
 /// </summary>
-public record BlockchainEventRequest(
+public record ProvenanceEventRequest(
     string EventId,
     string EventType,
     string Payload,
@@ -200,7 +200,7 @@ public record BlockchainEventRequest(
 /// <summary>
 /// Response from recording a blockchain event.
 /// </summary>
-public record BlockchainEventResponse(
+public record ProvenanceEventResponse(
     string EventId,
     string EventType,
     long Timestamp,
@@ -229,7 +229,7 @@ public record IncidentResponse(
 );
 
 /// <summary>
-/// Health check response from infrastructure-api.
+/// Health check response from the infrastructure service.
 /// </summary>
 public record HealthResponse(
     string Status,
@@ -244,6 +244,6 @@ public record HealthResponse(
 public record LocationDto(double Latitude, double Longitude, double Altitude);
 
 /// <summary>
-/// JWT response from infrastructure-api /login endpoint.
+/// JWT response from the infrastructure service /login endpoint.
 /// </summary>
-public record InfraAuthResponse(string Token);
+public record PlatformAuthResponse(string Token);

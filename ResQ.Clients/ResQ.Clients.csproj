@@ -4,7 +4,7 @@
     <LangVersion>latest</LangVersion>
     <PackageId>ResQ.Clients</PackageId>
     <Authors>ResQ Software</Authors>
-    <Description>ResQ HTTP service clients for HCE and Infrastructure API</Description>
+    <Description>ResQ HTTP service clients for the coordination and platform services</Description>
     <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
     <PackageProjectUrl>https://github.com/resq-software/dotnet-sdk</PackageProjectUrl>
     <RepositoryUrl>https://github.com/resq-software/dotnet-sdk</RepositoryUrl>

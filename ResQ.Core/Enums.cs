@@ -115,10 +115,10 @@ public enum DisasterType
 }
 
 /// <summary>
-/// Defines types of objects and phenomena detectable by AI systems.
+/// Defines types of objects and phenomena detectable by onboard vision systems.
 /// </summary>
 /// <remarks>
-/// These detection types represent what the ResQ AI vision systems can identify
+/// These detection types represent what the ResQ vision systems can identify
 /// from drone sensor data. They are used for automated alerting and mission
 /// prioritization.
 /// </remarks>
@@ -166,21 +166,21 @@ public enum DetectionType
 /// </remarks>
 /// <example>
 /// <code>
-/// var evt = new BlockchainEvent
+/// var evt = new ProvenanceEvent
 /// {
-///     EventType = BlockchainEventType.IncidentDetected,
+///     EventType = ProvenanceEventType.IncidentDetected,
 ///     Timestamp = DateTimeOffset.UtcNow,
 ///     Location = incident.Location
 /// };
 /// await neoClient.RecordEventAsync(evt);
 /// </code>
 /// </example>
-public enum BlockchainEventType
+public enum ProvenanceEventType
 {
     /// <summary>Unspecified or unknown event type.</summary>
     Unspecified,
 
-    /// <summary>New incident detected by sensors or AI.</summary>
+    /// <summary>New incident detected by sensors or onboard analysis.</summary>
     IncidentDetected,
 
     /// <summary>Incident has been verified by human operators.</summary>
@@ -204,8 +204,8 @@ public enum BlockchainEventType
     /// <summary>Pre-alert issued by predictive system.</summary>
     PreAlertIssued,
 
-    /// <summary>Drone swarm has been deployed.</summary>
-    SwarmDeployment
+    /// <summary>Drone fleet has been deployed.</summary>
+    FleetDeployment
 }
 
 /// <summary>
