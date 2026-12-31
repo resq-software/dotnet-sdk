@@ -389,7 +389,10 @@
           "xunit.extensibility.core": "[2.9.3]"
         }
       },
-      "resq.blockchain": {
+      "resq.core": {
+        "type": "Project"
+      },
+      "resq.provenance": {
         "type": "Project",
         "dependencies": {
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.11, )",
@@ -397,9 +400,6 @@
           "Neo": "[3.8.2, )",
           "System.Text.Json": "[10.0.16, )"
         }
-      },
-      "resq.core": {
-        "type": "Project"
       },
       "Microsoft.Extensions.Logging.Abstractions": {
         "type": "CentralTransitive",

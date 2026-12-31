@@ -15,7 +15,7 @@
  * limitations under the License.
  */
 
-namespace ResQ.Blockchain;
+namespace ResQ.Provenance;
 
 /// <summary>
 /// Represents the result of a blockchain transaction submission.

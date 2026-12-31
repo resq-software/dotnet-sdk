@@ -20,7 +20,7 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
 
-namespace ResQ.Blockchain;
+namespace ResQ.Provenance;
 
 /// <summary>
 /// Mock implementation of <see cref="INeoClient"/> for testing and development.

@@ -15,7 +15,7 @@
  * limitations under the License.
  */
 
-namespace ResQ.Blockchain;
+namespace ResQ.Provenance;
 
 /// <summary>
 /// Configuration options for the Neo N3 blockchain client.
