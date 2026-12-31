@@ -22,7 +22,7 @@ using Microsoft.Extensions.Logging;
 namespace ResQ.Clients;
 
 /// <summary>
-/// HTTP client for infrastructure-api (Rust/Axum) service.
+/// HTTP client for the infrastructure service (Rust/Axum).
 /// Provides methods to upload evidence, record blockchain events, and manage incidents.
 /// Inherits resilience patterns from <see cref="BaseServiceClient"/>.
 /// </summary>
@@ -36,7 +36,7 @@ public class InfrastructureApiClient : BaseServiceClient
     }
 
     /// <summary>
-    /// Authenticates with infrastructure-api to get a JWT token.
+    /// Authenticates with the infrastructure service to get a JWT token.
     /// Sets the Authorization header for subsequent requests.
     /// </summary>
     public async Task<bool> AuthenticateAsync(string username, string password, CancellationToken ct = default)
@@ -82,7 +82,7 @@ public class InfrastructureApiClient : BaseServiceClient
     }
 
     /// <summary>
-    /// Uploads an image to IPFS via infrastructure-api.
+    /// Uploads an image to IPFS via the infrastructure service.
     /// Uses timeout and circuit-breaker handling without replaying the upload on failure.
     /// </summary>
     public async Task<UploadResponse> UploadImageAsync(byte[] imageData, string fileName, CancellationToken ct = default)
@@ -115,7 +115,7 @@ public class InfrastructureApiClient : BaseServiceClient
     }
 
     /// <summary>
-    /// Records a blockchain event via infrastructure-api Neo N3 adapter.
+    /// Records a blockchain event via the infrastructure service's Neo N3 adapter.
     /// Uses timeout and circuit-breaker handling without replaying the mutation on failure.
     /// </summary>
     public async Task<BlockchainEventResponse> RecordEventAsync(BlockchainEventRequest evt, CancellationToken ct = default)
@@ -165,7 +165,7 @@ public class InfrastructureApiClient : BaseServiceClient
     }
 
     /// <summary>
-    /// Gets infrastructure-api health status.
+    /// Gets the infrastructure service health status.
     /// Includes retry logic for transient read failures.
     /// </summary>
     public async Task<HealthResponse> GetHealthAsync(CancellationToken ct = default)
@@ -186,7 +186,7 @@ public class InfrastructureApiClient : BaseServiceClient
 public record UploadResponse(string Cid, long Size, string GatewayUrl);
 
 /// <summary>
-/// Request to record a blockchain event via infrastructure-api.
+/// Request to record a blockchain event via the infrastructure service.
 /// </summary>
 public record BlockchainEventRequest(
     string EventId,
@@ -229,7 +229,7 @@ public record IncidentResponse(
 );
 
 /// <summary>
-/// Health check response from infrastructure-api.
+/// Health check response from the infrastructure service.
 /// </summary>
 public record HealthResponse(
     string Status,
@@ -244,6 +244,6 @@ public record HealthResponse(
 public record LocationDto(double Latitude, double Longitude, double Altitude);
 
 /// <summary>
-/// JWT response from infrastructure-api /login endpoint.
+/// JWT response from the infrastructure service /login endpoint.
 /// </summary>
 public record InfraAuthResponse(string Token);

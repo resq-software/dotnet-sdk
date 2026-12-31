@@ -22,7 +22,7 @@ using Microsoft.Extensions.Logging;
 namespace ResQ.Clients;
 
 /// <summary>
-/// HTTP client for coordination-hce (Node.js/Elysia) service.
+/// HTTP client for the coordination service (Node.js/Elysia).
 /// Provides methods to send telemetry, report incidents, and query fleet status.
 /// Inherits resilience patterns from <see cref="BaseServiceClient"/>.
 /// </summary>
