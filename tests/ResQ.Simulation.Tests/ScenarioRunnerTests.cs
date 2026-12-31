@@ -31,31 +31,31 @@ public class ScenarioRunnerTests
     }
 
     [Fact]
-    public void Constructor_WithNullHceUrl_ShouldThrow()
+    public void Constructor_WithNullCoordinationUrl_ShouldThrow()
     {
         var act = () => new ScenarioRunner(null!, "http://localhost:5000");
-        act.Should().Throw<ArgumentNullException>().WithParameterName("hceUrl");
+        act.Should().Throw<ArgumentNullException>().WithParameterName("coordinationUrl");
     }
 
     [Fact]
-    public void Constructor_WithNullInfraUrl_ShouldThrow()
+    public void Constructor_WithNullPlatformUrl_ShouldThrow()
     {
         var act = () => new ScenarioRunner("http://localhost:3000", null!);
-        act.Should().Throw<ArgumentNullException>().WithParameterName("infraUrl");
+        act.Should().Throw<ArgumentNullException>().WithParameterName("platformUrl");
     }
 
     [Fact]
-    public void Constructor_WithInvalidHceUrl_ShouldThrow()
+    public void Constructor_WithInvalidCoordinationUrl_ShouldThrow()
     {
         var act = () => new ScenarioRunner("not-a-url", "http://localhost:5000");
-        act.Should().Throw<ArgumentException>().WithParameterName("hceUrl");
+        act.Should().Throw<ArgumentException>().WithParameterName("coordinationUrl");
     }
 
     [Fact]
-    public void Constructor_WithInvalidInfraUrl_ShouldThrow()
+    public void Constructor_WithInvalidPlatformUrl_ShouldThrow()
     {
         var act = () => new ScenarioRunner("http://localhost:3000", "not-a-url");
-        act.Should().Throw<ArgumentException>().WithParameterName("infraUrl");
+        act.Should().Throw<ArgumentException>().WithParameterName("platformUrl");
     }
 
     [Fact]

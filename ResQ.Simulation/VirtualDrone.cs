@@ -21,7 +21,7 @@ using Location = ResQ.Core.Location;
 namespace ResQ.Simulation;
 
 /// <summary>
-/// Simulates a virtual drone that sends telemetry to HCE and reports detections.
+/// Simulates a virtual drone that sends telemetry to coordination service and reports detections.
 /// </summary>
 public class VirtualDrone
 {
@@ -46,8 +46,8 @@ public class VirtualDrone
     private const int FAKE_IMAGE_SIZE_BYTES = 1024;           // Size of generated fake images
 
     private readonly string _droneId;
-    private readonly CoordinationHceClient _hce;
-    private readonly InfrastructureApiClient _infra;
+    private readonly CoordinationHttpClient _coordination;
+    private readonly PlatformApiClient _platform;
 
     // State
     private Location _location;
@@ -62,20 +62,20 @@ public class VirtualDrone
     /// </summary>
     /// <param name="droneId">Unique identifier for this drone.</param>
     /// <param name="startLocation">Initial geographic position of the drone.</param>
-    /// <param name="hce">Client for the coordination service.</param>
-    /// <param name="infra">Client for the infrastructure service.</param>
+    /// <param name="coordination">Client for the coordination service.</param>
+    /// <param name="platform">Client for the infrastructure service.</param>
     /// <exception cref="ArgumentException">Thrown when droneId is empty.</exception>
     /// <exception cref="ArgumentOutOfRangeException">Thrown when coordinates or altitude are invalid.</exception>
     public VirtualDrone(
         string droneId,
         Location startLocation,
-        CoordinationHceClient hce,
-        InfrastructureApiClient infra)
+        CoordinationHttpClient coordination,
+        PlatformApiClient platform)
     {
         ArgumentNullException.ThrowIfNull(droneId, nameof(droneId));
         ArgumentNullException.ThrowIfNull(startLocation, nameof(startLocation));
-        ArgumentNullException.ThrowIfNull(hce, nameof(hce));
-        ArgumentNullException.ThrowIfNull(infra, nameof(infra));
+        ArgumentNullException.ThrowIfNull(coordination, nameof(coordination));
+        ArgumentNullException.ThrowIfNull(platform, nameof(platform));
 
         if (string.IsNullOrWhiteSpace(droneId))
             throw new ArgumentException("Drone ID cannot be empty", nameof(droneId));
@@ -101,8 +101,8 @@ public class VirtualDrone
 
         _droneId = droneId;
         _location = startLocation;
-        _hce = hce;
-        _infra = infra;
+        _coordination = coordination;
+        _platform = platform;
     }
 
     /// <summary>
@@ -194,7 +194,7 @@ public class VirtualDrone
 
         try
         {
-            await _hce.SendTelemetryBatchAsync(batch, ct);
+            await _coordination.SendTelemetryBatchAsync(batch, ct);
             _telemetryCount++;
 
             if (_telemetryCount % LOG_EVERY_N_TELEMETRY == 0)
@@ -221,7 +221,7 @@ public class VirtualDrone
             // 1. Upload evidence image to the infrastructure service
             var fakeImage = GenerateFakeImage(type);
             var fileName = $"{_droneId}_{type}_{DateTimeOffset.UtcNow.ToUnixTimeSeconds()}.jpg";
-            var upload = await _infra.UploadImageAsync(fakeImage, fileName, ct);
+            var upload = await _platform.UploadImageAsync(fakeImage, fileName, ct);
 
             Console.WriteLine($"[{_droneId}] 📤 Evidence uploaded: {upload.Cid}");
 
@@ -241,7 +241,7 @@ public class VirtualDrone
                 Timestamp: DateTimeOffset.UtcNow.ToUnixTimeSeconds()
             );
 
-            await _infra.RecordEventAsync(evt, ct);
+            await _platform.RecordEventAsync(evt, ct);
 
             Console.WriteLine($"[{_droneId}] ⛓️  Blockchain event recorded");
 

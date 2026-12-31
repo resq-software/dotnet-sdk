@@ -26,11 +26,11 @@ namespace ResQ.Clients;
 /// Provides methods to upload evidence, record blockchain events, and manage incidents.
 /// Inherits resilience patterns from <see cref="BaseServiceClient"/>.
 /// </summary>
-public class InfrastructureApiClient : BaseServiceClient
+public class PlatformApiClient : BaseServiceClient
 {
-    protected override string ServiceName => "Infrastructure API";
+    protected override string ServiceName => "Platform API";
 
-    public InfrastructureApiClient(string baseUrl = "http://localhost:5000", HttpMessageHandler? handler = null, ILogger? logger = null)
+    public PlatformApiClient(string baseUrl = "http://localhost:5000", HttpMessageHandler? handler = null, ILogger? logger = null)
         : base(baseUrl, handler, logger)
     {
     }
@@ -61,7 +61,7 @@ public class InfrastructureApiClient : BaseServiceClient
                 return false;
             }
 
-            var result = await response.Content.ReadFromJsonAsync<InfraAuthResponse>()
+            var result = await response.Content.ReadFromJsonAsync<PlatformAuthResponse>()
                 .ConfigureAwait(false);
 
             if (result?.Token != null)
@@ -246,4 +246,4 @@ public record LocationDto(double Latitude, double Longitude, double Altitude);
 /// <summary>
 /// JWT response from the infrastructure service /login endpoint.
 /// </summary>
-public record InfraAuthResponse(string Token);
+public record PlatformAuthResponse(string Token);

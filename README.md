@@ -44,7 +44,7 @@ The ResQ .NET SDK provides typed client libraries, domain models, and protocol b
 - **Neo N3 Blockchain Support:** Integrated auditing and data anchoring for mission-critical telemetry.
 - **SITL Simulation Harness:** Native tools to run Software-in-the-Loop simulations with virtual drone fleets.
 - **Protobuf-Native:** High-performance binary serialization using standardized `.proto` definitions.
-- **Typed Service Clients:** Robust wrappers for the ResQ Infrastructure and Coordination (HCE) APIs.
+- **Typed Service Clients:** Robust wrappers for the ResQ Infrastructure and Coordination (coordination service) APIs.
 - **Cross-Platform:** Built for .NET 9 with Nix-based development environment consistency.
 
 ## Architecture
@@ -64,7 +64,7 @@ C4Context
     
     System_Boundary(platform, "ResQ Infrastructure") {
         System(neo, "Neo N3 Ledger", "Immutable records")
-        System(api, "Infrastructure API", "Backend services")
+        System(api, "Platform API", "Backend services")
     }
 
     Rel(operator, clients, "Uses")
@@ -113,7 +113,7 @@ Initialize a client and fetch fleet telemetry:
 using ResQ.Clients;
 
 // Initialize the API client
-var client = new InfrastructureApiClient("https://api.resq.software");
+var client = new PlatformApiClient("https://api.resq.software");
 
 // Perform a request
 var telemetry = await client.GetTelemetryAsync("drone-01");
@@ -153,12 +153,12 @@ await drone.ExecuteFlightPathAsync(waypoints);
 
 The SDK supports configuration via environment variables and standard .NET configuration providers (e.g., `appsettings.json`). For libraries, settings should be injected via `IOptions<T>` pattern.
 
-For example, to configure the `InfrastructureApiClient` via `appsettings.json`:
+For example, to configure the `PlatformApiClient` via `appsettings.json`:
 
 ```json
 {
   "ResQ": {
-    "InfrastructureApiUrl": "https://your-api.example.com",
+    "PlatformApiUrl": "https://your-api.example.com",
     "Resilience": {
       "MaxRetries": 5,
       "RequestTimeoutSec": 15
@@ -172,11 +172,11 @@ Then, in your application's `Startup.cs` or equivalent:
 ```csharp
 services.Configure&lt;PinataOptions&gt;(Configuration.GetSection("PinataOptions")); // Example for Pinata
 
-// For InfrastructureApiClient, you would typically configure the HttpClient registration
-services.AddHttpClient&lt;InfrastructureApiClient&gt;(c =>
+// For PlatformApiClient, you would typically configure the HttpClient registration
+services.AddHttpClient&lt;PlatformApiClient&gt;(c =>
 {
     // Configure base address, headers, etc. from configuration
-    c.BaseAddress = new Uri(Configuration["ResQ:InfrastructureApiUrl"] ?? "https://api.resq.software");
+    c.BaseAddress = new Uri(Configuration["ResQ:PlatformApiUrl"] ?? "https://api.resq.software");
     // Resilience settings could be applied here using Polly if not handled internally
 })
 .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler()) // Optional: customize handler
@@ -210,14 +210,14 @@ To facilitate testing of your own code that uses the ResQ SDK, you can leverage 
     // In your test setup
     services.AddSingleton&lt;INeoClient, MockNeoClient&gt;();
     services.AddSingleton&lt;IStorageClient, MockPinataClient&gt;(); // Assuming a mock for storage
-    services.AddSingleton&lt;CoordinationHceClient&gt;(); // Use DI for clients too
+    services.AddSingleton&lt;CoordinationHttpClient&gt;(); // Use DI for clients too
     ```
 
-2.  **Mocking HTTP Handlers**: For clients like `InfrastructureApiClient` and `CoordinationHceClient`, inject a `MockHttpMessageHandler` to control HTTP responses.
+2.  **Mocking HTTP Handlers**: For clients like `PlatformApiClient` and `CoordinationHttpClient`, inject a `MockHttpMessageHandler` to control HTTP responses.
     ```csharp
     var mockHandler = new MockHttpMessageHandler();
     mockHandler.QueueJsonResponse(System.Net.HttpStatusCode.OK, "{\"Token\": \"fake-jwt-token\"}");
-    var client = new CoordinationHceClient("http://localhost", mockHandler);
+    var client = new CoordinationHttpClient("http://localhost", mockHandler);
     ```
 
 This allows you to isolate your code's logic from external dependencies and verify its behavior under various conditions, including error scenarios.

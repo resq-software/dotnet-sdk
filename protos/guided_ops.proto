@@ -89,7 +89,7 @@ enum IntentType {
   SEARCH_AREA = 2;
 }
 
-// High-level operator goal submitted to HCE.
+// High-level operator goal submitted to coordination service.
 message OperatorIntent {
   string intent_id = 1;
   string operator_id = 2;
@@ -215,7 +215,7 @@ message DroneTaskStatus {
   string last_error = 5;
 }
 
-// ─── Service (for future gRPC AEAI ↔ HCE) ────────────────────────────────────
+// ─── Service (for future gRPC edge autonomy ↔ coordination service) ────────────────────────────────────
 
 service GuidedOpsService {
   // Lease lifecycle

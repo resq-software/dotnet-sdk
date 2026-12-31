@@ -26,17 +26,17 @@ namespace ResQ.Clients;
 /// Provides methods to send telemetry, report incidents, and query fleet status.
 /// Inherits resilience patterns from <see cref="BaseServiceClient"/>.
 /// </summary>
-public class CoordinationHceClient : BaseServiceClient
+public class CoordinationHttpClient : BaseServiceClient
 {
-    protected override string ServiceName => "Coordination HCE";
+    protected override string ServiceName => "Coordination";
 
-    public CoordinationHceClient(string baseUrl = "http://localhost:3000", HttpMessageHandler? handler = null, ILogger? logger = null)
+    public CoordinationHttpClient(string baseUrl = "http://localhost:3000", HttpMessageHandler? handler = null, ILogger? logger = null)
         : base(baseUrl, handler, logger)
     {
     }
 
     /// <summary>
-    /// Authenticates with HCE to get JWT token (if auth is enabled).
+    /// Authenticates with coordination service to get JWT token (if auth is enabled).
     /// </summary>
     public async Task<bool> AuthenticateAsync(string username, string password, CancellationToken ct = default)
     {
@@ -116,7 +116,7 @@ public class CoordinationHceClient : BaseServiceClient
     }
 
     /// <summary>
-    /// Reports an incident to HCE.
+    /// Reports an incident to coordination service.
     /// Uses timeout and circuit-breaker handling without replaying the mutation on failure.
     /// </summary>
     public async Task<IncidentAck> ReportIncidentAsync(ReportIncidentRequest incident, CancellationToken ct = default)
@@ -180,23 +180,23 @@ public class CoordinationHceClient : BaseServiceClient
     }
 
     /// <summary>
-    /// Gets HCE health status.
+    /// Gets coordination service health status.
     /// Includes retry logic for transient read failures.
     /// </summary>
-    public async Task<HceHealthResponse> GetHealthAsync(CancellationToken ct = default)
+    public async Task<CoordinationHealthResponse> GetHealthAsync(CancellationToken ct = default)
     {
         var response = await SendAsync(HttpMethod.Get, "/health", cancellationToken: ct)
             .ConfigureAwait(false);
 
         response.EnsureSuccessStatusCode();
-        var result = await response.Content.ReadFromJsonAsync<HceHealthResponse>(cancellationToken: ct)
+        var result = await response.Content.ReadFromJsonAsync<CoordinationHealthResponse>(cancellationToken: ct)
             .ConfigureAwait(false);
         return result ?? throw new InvalidOperationException("Health response was null");
     }
 }
 
 /// <summary>
-/// Response from the HCE authentication endpoint.
+/// Response from the coordination service authentication endpoint.
 /// </summary>
 public record AuthResponse(string Token);
 
@@ -215,7 +215,7 @@ public record TelemetryBatchRequest(
 /// <summary>
 /// A single telemetry packet from a drone.
 /// </summary>
-/// <param name="DroneId">Unique identifier of the drone (required by HCE per-packet schema).</param>
+/// <param name="DroneId">Unique identifier of the drone (required by coordination service per-packet schema).</param>
 /// <param name="Latitude">Latitude in decimal degrees.</param>
 /// <param name="Longitude">Longitude in decimal degrees.</param>
 /// <param name="Altitude">Altitude in meters above sea level.</param>
@@ -247,7 +247,7 @@ public record Detection(
 );
 
 /// <summary>
-/// Request to report an incident to HCE.
+/// Request to report an incident to coordination service.
 /// </summary>
 /// <param name="IncidentType">Type of incident (e.g., "FIRE", "FLOOD").</param>
 /// <param name="Severity">Severity level (e.g., "LOW", "MEDIUM", "HIGH", "CRITICAL").</param>
@@ -283,7 +283,7 @@ public record FleetStatus(
 );
 
 /// <summary>
-/// Health check response from HCE service.
+/// Health check response from coordination service service.
 /// </summary>
 /// <param name="Status">Health status (e.g., "healthy", "degraded").</param>
-public record HceHealthResponse(string Status);
+public record CoordinationHealthResponse(string Status);

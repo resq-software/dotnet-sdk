@@ -18,7 +18,7 @@
 namespace ResQ.Core;
 
 /// <summary>
-/// Represents a pre-alert from the PDIE (Predictive Disaster Intelligence Engine).
+/// Represents a pre-alert from the analytics service.
 /// </summary>
 /// <remarks>
 /// Pre-alerts are predictions of potential disasters before they occur, allowing
@@ -63,10 +63,10 @@ public record PreAlert
 }
 
 /// <summary>
-/// Represents an optimization strategy from DTSOP (Drone Tactical Strategy Optimization).
+/// Represents a deployment strategy from the planning service.
 /// </summary>
 /// <remarks>
-/// Optimization strategies provide recommended drone deployments, coverage estimates,
+/// Deployment strategies provide recommended drone deployments, coverage estimates,
 /// and response time predictions for disaster scenarios.
 /// </remarks>
 /// <example>
@@ -112,7 +112,7 @@ public record OptimizationStrategy
 /// Represents a single drone deployment recommendation.
 /// </summary>
 /// <remarks>
-/// Part of an optimization strategy, specifying which drone should be deployed
+/// Part of a deployment strategy, specifying which drone should be deployed
 /// where and for what mission.
 /// </remarks>
 /// <example>

@@ -25,14 +25,14 @@ namespace ResQ.Simulation.Tests;
 
 public class VirtualDroneTests
 {
-    private readonly CoordinationHceClient _hce = new("http://localhost:3000");
-    private readonly InfrastructureApiClient _infra = new("http://localhost:5000");
+    private readonly CoordinationHttpClient _coordination = new("http://localhost:3000");
+    private readonly PlatformApiClient _platform = new("http://localhost:5000");
 
     [Fact]
     public void Constructor_WithValidParams_ShouldNotThrow()
     {
         var location = new Location(37.7749, -122.4194, 50.0);
-        var act = () => new VirtualDrone("drone-1", location, _hce, _infra);
+        var act = () => new VirtualDrone("drone-1", location, _coordination, _platform);
         act.Should().NotThrow();
     }
 
@@ -40,7 +40,7 @@ public class VirtualDroneTests
     public void Constructor_WithNullDroneId_ShouldThrow()
     {
         var location = new Location(37.7749, -122.4194, 50.0);
-        var act = () => new VirtualDrone(null!, location, _hce, _infra);
+        var act = () => new VirtualDrone(null!, location, _coordination, _platform);
         act.Should().Throw<ArgumentNullException>().WithParameterName("droneId");
     }
 
@@ -48,7 +48,7 @@ public class VirtualDroneTests
     public void Constructor_WithEmptyDroneId_ShouldThrow()
     {
         var location = new Location(37.7749, -122.4194, 50.0);
-        var act = () => new VirtualDrone("", location, _hce, _infra);
+        var act = () => new VirtualDrone("", location, _coordination, _platform);
         act.Should().Throw<ArgumentException>().WithParameterName("droneId");
     }
 
@@ -56,31 +56,31 @@ public class VirtualDroneTests
     public void Constructor_WithWhitespaceDroneId_ShouldThrow()
     {
         var location = new Location(37.7749, -122.4194, 50.0);
-        var act = () => new VirtualDrone("   ", location, _hce, _infra);
+        var act = () => new VirtualDrone("   ", location, _coordination, _platform);
         act.Should().Throw<ArgumentException>().WithParameterName("droneId");
     }
 
     [Fact]
     public void Constructor_WithNullLocation_ShouldThrow()
     {
-        var act = () => new VirtualDrone("drone-1", null!, _hce, _infra);
+        var act = () => new VirtualDrone("drone-1", null!, _coordination, _platform);
         act.Should().Throw<ArgumentNullException>().WithParameterName("startLocation");
     }
 
     [Fact]
-    public void Constructor_WithNullHce_ShouldThrow()
+    public void Constructor_WithNullCoordination_ShouldThrow()
     {
         var location = new Location(37.7749, -122.4194, 50.0);
-        var act = () => new VirtualDrone("drone-1", location, null!, _infra);
-        act.Should().Throw<ArgumentNullException>().WithParameterName("hce");
+        var act = () => new VirtualDrone("drone-1", location, null!, _platform);
+        act.Should().Throw<ArgumentNullException>().WithParameterName("coordination");
     }
 
     [Fact]
-    public void Constructor_WithNullInfra_ShouldThrow()
+    public void Constructor_WithNullPlatform_ShouldThrow()
     {
         var location = new Location(37.7749, -122.4194, 50.0);
-        var act = () => new VirtualDrone("drone-1", location, _hce, null!);
-        act.Should().Throw<ArgumentNullException>().WithParameterName("infra");
+        var act = () => new VirtualDrone("drone-1", location, _coordination, null!);
+        act.Should().Throw<ArgumentNullException>().WithParameterName("platform");
     }
 
     [Theory]
@@ -89,7 +89,7 @@ public class VirtualDroneTests
     public void Constructor_WithInvalidLatitude_ShouldThrow(double lat, double lon, double alt)
     {
         var location = new Location(lat, lon, alt);
-        var act = () => new VirtualDrone("drone-1", location, _hce, _infra);
+        var act = () => new VirtualDrone("drone-1", location, _coordination, _platform);
         act.Should().Throw<ArgumentOutOfRangeException>();
     }
 
@@ -99,7 +99,7 @@ public class VirtualDroneTests
     public void Constructor_WithInvalidLongitude_ShouldThrow(double lat, double lon, double alt)
     {
         var location = new Location(lat, lon, alt);
-        var act = () => new VirtualDrone("drone-1", location, _hce, _infra);
+        var act = () => new VirtualDrone("drone-1", location, _coordination, _platform);
         act.Should().Throw<ArgumentOutOfRangeException>();
     }
 
@@ -109,7 +109,7 @@ public class VirtualDroneTests
     public void Constructor_WithInvalidAltitude_ShouldThrow(double lat, double lon, double alt)
     {
         var location = new Location(lat, lon, alt);
-        var act = () => new VirtualDrone("drone-1", location, _hce, _infra);
+        var act = () => new VirtualDrone("drone-1", location, _coordination, _platform);
         act.Should().Throw<ArgumentOutOfRangeException>();
     }
 
@@ -119,8 +119,8 @@ public class VirtualDroneTests
         var lowAlt = new Location(0.0, 0.0, 10.0);  // MIN_ALTITUDE
         var highAlt = new Location(0.0, 0.0, 120.0); // MAX_ALTITUDE
 
-        var act1 = () => new VirtualDrone("drone-1", lowAlt, _hce, _infra);
-        var act2 = () => new VirtualDrone("drone-2", highAlt, _hce, _infra);
+        var act1 = () => new VirtualDrone("drone-1", lowAlt, _coordination, _platform);
+        var act2 = () => new VirtualDrone("drone-2", highAlt, _coordination, _platform);
 
         act1.Should().NotThrow();
         act2.Should().NotThrow();
